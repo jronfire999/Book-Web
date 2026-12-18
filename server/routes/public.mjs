@@ -115,21 +115,30 @@ export function register(r) {
     }
     sendFile(req, res, pdfPath(v), { type: 'application/pdf', cache: 'private, max-age=0, must-revalidate', download: query.save === '1' ? `${b.title}.pdf` : undefined });
   });
-  r.get('/api/books/:id/cover-auto', async ({ req, res, params }) => {
-    const b = get('SELECT * FROM books WHERE id=?', params.id); if (!b || !b.active_version) fail(404, 'Not found');
-    sendFile(req, res, path.join(thumbDir(b.id, b.active_version), 'cover.jpg'), { cache: 'public, max-age=31536000, immutable' });
+  r.get('/api/books/:id/cover-auto', async ({ req, res, params, user }) => {
+    const b = get('SELECT * FROM books WHERE id=?', params.id);
+    if (!b || !b.active_version || !canRead(user, b)) fail(404, 'Not found');
+    // Covers can belong to unpublished/private books; never put authorized responses in a shared cache.
+    sendFile(req, res, path.join(thumbDir(b.id, b.active_version), 'cover.jpg'), { cache: 'private, max-age=0, must-revalidate' });
   });
   r.get('/api/books/:id/thumb/:n', async ({ req, res, params, user }) => {
     const b = get('SELECT * FROM books WHERE id=?', params.id); if (!b || !b.active_version || !canRead(user, b)) fail(404, 'Not found');
     sendFile(req, res, path.join(thumbDir(b.id, b.active_version), `${+params.n}.jpg`), { cache: 'public, max-age=86400' });
   });
   r.get('/api/books/:id/info', async ({ res, params, user }) => {   // lightweight version check used by offline update detection
-    const b = get('SELECT id,active_version,updated_at,title,pages FROM books WHERE id=?', params.id); if (!b) fail(404, 'Not found');
+    const b = get('SELECT * FROM books WHERE id=?', params.id);
+    if (!b || !canRead(user, b)) fail(404, 'Not found');
     json(res, { id: b.id, version: b.active_version, updatedAt: b.updated_at });
   });
-  r.post('/api/versions', async ({ req, res }) => {   // batch version check: {ids:[...]}
+  r.post('/api/versions', async ({ req, res, user }) => {   // batch version check: {ids:[...]}
     const { ids = [] } = await readJson(req);
-    const out = ids.slice(0, 200).map((id) => { const b = get(`SELECT b.id,b.active_version version,b.updated_at updatedAt, b.status, b.download_allowed FROM books b WHERE b.id=?`, +id); return b ? { ...b, available: b.status === 'published' } : { id: +id, removed: true }; });
+    const out = ids.slice(0, 200).map((id) => {
+      const b = get('SELECT * FROM books WHERE id=?', +id);
+      // Do not disclose draft status, version IDs, or download settings for unreadable books.
+      return b && canRead(user, b)
+        ? { id: b.id, version: b.active_version, updatedAt: b.updated_at, available: b.status === 'published' }
+        : { id: +id, removed: true };
+    });
     json(res, out);
   });
 }
