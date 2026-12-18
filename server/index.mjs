@@ -7,8 +7,9 @@ import { fileURLToPath } from 'node:url';
 
 import { ROOT, DIRS, getSetting, run, now } from './lib/db.mjs';
 import { Router, HttpError, json, sendFile, MIME } from './lib/http.mjs';
-import { sessionUser, effectivePerms, rateLimit, clientIp } from './lib/auth.mjs';
+import { sessionUser, effectivePerms, rateLimit, clientIp, hashPassword } from './lib/auth.mjs';
 import { recoverJobs } from './lib/jobs.mjs';
+import { get, run, now } from './lib/db.mjs';
 import { register as regPublic, publicConfig } from './routes/public.mjs';
 import { register as regUser } from './routes/user.mjs';
 import { register as regAdmin } from './routes/admin.mjs';
@@ -230,6 +231,18 @@ if (
   process.argv[1] &&
   fileURLToPath(import.meta.url) === path.resolve(process.argv[1])
 ) {
+  const bootstrapEmail = process.env.BOOTSTRAP_ADMIN_EMAIL?.trim().toLowerCase();
+  const bootstrapPassword = process.env.BOOTSTRAP_ADMIN_PASSWORD;
+  if (bootstrapEmail || bootstrapPassword) {
+    if (!bootstrapEmail || !bootstrapPassword || bootstrapPassword.length < 16 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(bootstrapEmail)) {
+      throw new Error('Set a valid BOOTSTRAP_ADMIN_EMAIL and a BOOTSTRAP_ADMIN_PASSWORD of at least 16 characters.');
+    }
+    if (!get('SELECT id FROM users LIMIT 1')) {
+      const name = (process.env.BOOTSTRAP_ADMIN_NAME || 'Athenaeum Administrator').trim().slice(0, 100);
+      run("INSERT INTO users(name,email,password_hash,role,status,created_at) VALUES(?,?,?,'super_admin','active',?)", name, bootstrapEmail, await hashPassword(bootstrapPassword), now());
+      console.log('Initial administrator account provisioned.');
+    }
+  }
   recoverJobs();
 
   server.listen(PORT, () => {
