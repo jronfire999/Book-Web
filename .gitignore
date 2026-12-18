@@ -1,0 +1,26 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+.DS_Store
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+# Local database
+data/library.db
+data/library.db-shm
+data/library.db-wal
+data/backups/
+
+# Local uploaded files
+data/assets/
+data/pdf/
+data/thumbs/
+
+# Generated dependencies
+node_modules/
