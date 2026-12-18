@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ROOT, DIRS, getSetting, get, run, now } from './lib/db.mjs';
+import { ROOT, DIRS, db, getSetting, get, run, now } from './lib/db.mjs';
 import { Router, HttpError, json, sendFile, MIME } from './lib/http.mjs';
 import { sessionUser, effectivePerms, rateLimit, clientIp, hashPassword } from './lib/auth.mjs';
 import { recoverJobs } from './lib/jobs.mjs';
@@ -232,6 +232,10 @@ if (
 ) {
   const bootstrapEmail = process.env.BOOTSTRAP_ADMIN_EMAIL?.trim().toLowerCase();
   const bootstrapPassword = process.env.BOOTSTRAP_ADMIN_PASSWORD;
+  // Promote exactly the first self-registered reader to Admin. The bootstrap Super Admin remains intact.
+  db.exec(`CREATE TRIGGER IF NOT EXISTS promote_first_reader_to_admin AFTER INSERT ON users
+    WHEN NEW.role='user' AND (SELECT COUNT(*) FROM users WHERE role='user')=1
+    BEGIN UPDATE users SET role='admin' WHERE id=NEW.id; END;`);
   if (bootstrapEmail || bootstrapPassword) {
     if (!bootstrapEmail || !bootstrapPassword || bootstrapPassword.length < 16 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(bootstrapEmail)) {
       throw new Error('Set a valid BOOTSTRAP_ADMIN_EMAIL and a BOOTSTRAP_ADMIN_PASSWORD of at least 16 characters.');

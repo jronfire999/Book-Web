@@ -167,7 +167,22 @@ export { mergeDeep };
 export function getSetting(key) {
   const r = get('SELECT value FROM settings WHERE key=?', key);
   let v; try { v = r ? JSON.parse(r.value) : undefined; } catch { v = undefined; }
-  return mergeDeep(DEFAULTS[key], v);
+  const merged = mergeDeep(DEFAULTS[key], v);
+  if (key === 'general' && process.env.SITE_NAME) {
+    merged.siteName = process.env.SITE_NAME;
+    merged.tagline = process.env.SITE_TAGLINE || 'সবার জন্য উন্মুক্ত ডিজিটাল পাঠাগার';
+    merged.description = process.env.SITE_DESCRIPTION || 'মুক্তপাতা — বাংলা ও বিশ্বের বইয়ের ডিজিটাল পাঠাগার।';
+    merged.aboutText = process.env.SITE_DESCRIPTION || merged.description;
+  }
+  if (key === 'branding' && process.env.SITE_NAME) {
+    merged.logoText = process.env.SITE_NAME;
+    merged.footerText = `© ${process.env.SITE_NAME}. All rights reserved.`;
+  }
+  if (key === 'seo' && process.env.SITE_NAME) {
+    merged.title = `${process.env.SITE_NAME} — ${process.env.SITE_TAGLINE || 'সবার জন্য উন্মুক্ত ডিজিটাল পাঠাগার'}`;
+    merged.description = process.env.SITE_DESCRIPTION || 'মুক্তপাতা — বাংলা ও বিশ্বের বইয়ের ডিজিটাল পাঠাগার।';
+  }
+  return merged;
 }
 export function setSetting(key, value) {
   if (!(key in DEFAULTS)) throw Object.assign(new Error('Unknown settings group'), { status: 400 });

@@ -1,12 +1,12 @@
 {
-  "name": "Athenaeum Digital Library",
-  "short_name": "Athenaeum",
-  "description": "A library you can walk into.",
+  "name": "মুক্তপাতা",
+  "short_name": "মুক্তপাতা",
+  "description": "বাংলা ও বিশ্বের বইয়ের ডিজিটাল পাঠাগার",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f7f3ed",
-  "theme_color": "#2b1d14",
+  "theme_color": "#111827",
   "icons": [
     {
       "src": "/icons/icon-192.png",
