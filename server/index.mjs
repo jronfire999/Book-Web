@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { ROOT, DIRS, db, getSetting, get, run, now } from './lib/db.mjs';
 import { Router, HttpError, json, sendFile, MIME } from './lib/http.mjs';
 import { sessionUser, effectivePerms, rateLimit, clientIp, hashPassword } from './lib/auth.mjs';
-import { recoverJobs } from './lib/jobs.mjs';
+import { recoverJobs, toolAvailable } from './lib/jobs.mjs';
 import { register as regPublic, publicConfig } from './routes/public.mjs';
 import { register as regUser } from './routes/user.mjs';
 import { register as regAdmin } from './routes/admin.mjs';
@@ -107,6 +107,11 @@ async function handle(req, res) {
       'Cache-Control': 'no-cache',
       'Content-Type': 'application/manifest+json'
     });
+  }
+
+  if (p === '/api/health' && ['GET', 'HEAD'].includes(req.method)) {
+    const pdfProcessing = await toolAvailable('pdfinfo', ['-v']);
+    return json(res, { ok: pdfProcessing, service: 'muktopata', pdfProcessing }, pdfProcessing ? 200 : 503, { 'Cache-Control': 'no-store' });
   }
 
   if (p.startsWith('/api/')) {
