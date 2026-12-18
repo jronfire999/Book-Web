@@ -28,7 +28,7 @@ async function claimJob() {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const result = await client.query("SELECT id,type,book_id,version_id FROM jobs WHERE state='queued' AND type='process' ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 1");
+    const result = await client.query("SELECT id,type,book_id,version_id FROM jobs WHERE state='queued' AND type='process' ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED");
     if (!result.rowCount) { await client.query('COMMIT'); return null; }
     const job = result.rows[0];
     await client.query("UPDATE jobs SET state='running',attempts=attempts+1,started_at=$1,progress=1,error=NULL WHERE id=$2", [Date.now(), job.id]);
@@ -52,12 +52,12 @@ async function processJob(job) {
     const pdf = path.join(temp, 'source.pdf');
     await writeFile(pdf, Buffer.from(await downloaded.data.arrayBuffer()));
     const info = await exec('pdfinfo', ['-enc','UTF-8',pdf]);
-    const pages = Number((info.match(/^Pages:\\s*(\\d+)/m) || [])[1] || 0);
-    const dimensions = info.match(/^Page size:\\s*([\\d.]+) x ([\\d.]+)/m);
+    const pages = Number((info.match(/^Pages:\s*(\d+)/m) || [])[1] || 0);
+    const dimensions = info.match(/^Page size:\s*([\d.]+) x ([\d.]+)/m);
     if (!pages || !dimensions) throw new Error('PDF metadata could not be read');
     const width = Number(dimensions[1]), height = Number(dimensions[2]);
     const rawText = await exec('pdftotext', ['-enc','UTF-8','-layout',pdf,'-']);
-    const pageTexts = rawText.split('\\f').slice(0, pages);
+    const pageTexts = rawText.split('\f').slice(0, pages);
     while (pageTexts.length < pages) pageTexts.push('');
     await exec('pdftoppm', ['-f','1','-l','1','-jpeg','-scale-to','900',pdf,path.join(temp,'cover')]);
     const coverFile = (await readdir(temp)).find(name => name.startsWith('cover-') && name.endsWith('.jpg'));
@@ -71,7 +71,7 @@ async function processJob(job) {
       await client.query('DELETE FROM book_text WHERE book_id=$1 AND version_id=$2',[job.book_id,job.version_id]);
       for (let i=0;i<pageTexts.length;i++) await client.query('INSERT INTO book_text(book_id,version_id,page,text) VALUES($1,$2,$3,$4)',[job.book_id,job.version_id,i+1,pageTexts[i].trim()]);
       await client.query('UPDATE book_versions SET pages=$1,page_w=$2,page_h=$3,thumbs=1 WHERE id=$4',[pages,width,height,job.version_id]);
-      const scanned = pageTexts.join('').replace(/\\s/g,'').length/pages < 25;
+      const scanned = pageTexts.join('').replace(/\s/g,'').length/pages < 25;
       await client.query("UPDATE books SET pages=$1,page_w=$2,page_h=$3,orientation=$4,is_scanned=$5,active_version=$6,auto_cover=$7,processing_state='ready',processing_error=NULL,updated_at=$8 WHERE id=$9",[pages,width,height,width>height?'landscape':'portrait',scanned,job.version_id,coverKey,Date.now(),job.book_id]);
       await client.query("UPDATE jobs SET state='done',progress=100,finished_at=$1 WHERE id=$2",[Date.now(),job.id]);
       await client.query('COMMIT');
