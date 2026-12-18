@@ -22,6 +22,13 @@ pool.on('error', (error) => {
   console.error('[postgres] idle client error:', error.message);
 });
 
+const TABLES_WITHOUT_ID = new Set(['user_books', 'collection_books', 'shelf_books', 'settings']);
+
+function shouldReturnId(sql) {
+  const match = sql.trim().match(/^INSERT\s+INTO\s+[\"`]?([a-z_][a-z0-9_]*)/i);
+  return Boolean(match && !TABLES_WITHOUT_ID.has(match[1].toLowerCase()));
+}
+
 function postgresPlaceholders(sql) {
   let out = '';
   let index = 0;
@@ -60,7 +67,7 @@ export async function get(sql, ...params) {
 
 export async function run(sql, ...params) {
   const statement = sql.trim().replace(/;$/, '');
-  const insert = /^INSERT\s+/i.test(statement);
+  const insert = /^INSERT\s+/i.test(statement) && shouldReturnId(statement);
   const returning = /\bRETURNING\b/i.test(statement);
   const result = await query(
     insert && !returning ? `${statement} RETURNING id` : statement,
@@ -83,7 +90,7 @@ export async function tx(callback) {
     get: async (sql, ...params) => (await execute(sql, ...params)).rows[0] ?? null,
     run: async (sql, ...params) => {
       const statement = sql.trim().replace(/;$/, '');
-      const insert = /^INSERT\s+/i.test(statement);
+      const insert = /^INSERT\s+/i.test(statement) && shouldReturnId(statement);
       const returning = /\bRETURNING\b/i.test(statement);
       const result = await execute(
         insert && !returning ? `${statement} RETURNING id` : statement,
