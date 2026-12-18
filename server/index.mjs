@@ -5,11 +5,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ROOT, DIRS, getSetting, run, now } from './lib/db.mjs';
+import { ROOT, DIRS, getSetting, get, run, now } from './lib/db.mjs';
 import { Router, HttpError, json, sendFile, MIME } from './lib/http.mjs';
 import { sessionUser, effectivePerms, rateLimit, clientIp, hashPassword } from './lib/auth.mjs';
 import { recoverJobs } from './lib/jobs.mjs';
-import { get, run, now } from './lib/db.mjs';
 import { register as regPublic, publicConfig } from './routes/public.mjs';
 import { register as regUser } from './routes/user.mjs';
 import { register as regAdmin } from './routes/admin.mjs';
@@ -234,7 +233,7 @@ if (
   const bootstrapEmail = process.env.BOOTSTRAP_ADMIN_EMAIL?.trim().toLowerCase();
   const bootstrapPassword = process.env.BOOTSTRAP_ADMIN_PASSWORD;
   if (bootstrapEmail || bootstrapPassword) {
-    if (!bootstrapEmail || !bootstrapPassword || bootstrapPassword.length < 16 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(bootstrapEmail)) {
+    if (!bootstrapEmail || !bootstrapPassword || bootstrapPassword.length < 16 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(bootstrapEmail)) {
       throw new Error('Set a valid BOOTSTRAP_ADMIN_EMAIL and a BOOTSTRAP_ADMIN_PASSWORD of at least 16 characters.');
     }
     if (!get('SELECT id FROM users LIMIT 1')) {
