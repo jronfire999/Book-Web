@@ -22,7 +22,7 @@ export default function Admin({ path }) {
   const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem('ad.collapsed') === '1'; } catch { return false; } });
   const [drawer, setDrawer] = useState(false);
   useEffect(() => { setDrawer(false); window.scrollTo(0, 0); }, [path]);
-  useEffect(() => { document.title = 'Admin · Athenaeum'; try { localStorage.setItem('ad.collapsed', collapsed ? '1' : '0'); } catch {} }, [collapsed]);
+  useEffect(() => { document.title = 'Admin · মুক্তপাতা'; try { localStorage.setItem('ad.collapsed', collapsed ? '1' : '0'); } catch {} }, [collapsed]);
   if (!user && !ready) return <div className="ad-center"><Spinner /></div>;
   if (!user) return <div className="ad-center"><Empty icon="lock" title="Sign in required" action={<button className="btn primary" onClick={() => setState({ authOpen: 'login' })}>Sign in</button>}>Staff accounts can open the Admin Control Center after signing in.</Empty></div>;
   if (!user.isStaff) return <div className="ad-center"><Empty icon="shield" title="No access" action={<Link className="btn" to="/">Back to the library</Link>}>Your account does not have admin permissions.</Empty></div>;
@@ -31,7 +31,7 @@ export default function Admin({ path }) {
   return <div className={'ad ' + (collapsed ? 'collapsed' : '')}>
     <a className="skip" href="#ad-main">Skip to content</a>
     <aside className={'ad-side ' + (drawer ? 'open' : '')} aria-label="Admin navigation">
-      <div className="ad-brand"><span className="logo-mark"><Icon n="library" size={20} /></span><b>Athenaeum<small>Control Center</small></b></div>
+      <div className="ad-brand"><span className="logo-mark"><Icon n="library" size={20} /></span><b>মুক্তপাতা<small>Control Center</small></b></div>
       <nav>{nav.map(([g, items]) => <div key={g}><h6>{g}</h6>{items.map(([to, label, ic]) => <Link key={to} to={to} className={isActive(to) ? 'on' : ''} data-tip={label} aria-current={isActive(to) ? 'page' : undefined}><Icon n={ic} size={19} /><span>{label}</span></Link>)}</div>)}</nav>
       <div className="ad-side-foot"><Link to="/" data-tip="View website"><Icon n="globe" size={19} /><span>View website</span></Link><button className="collapse-btn" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} data-tip="Collapse"><Icon n="left" size={19} /><span>Collapse</span></button></div>
     </aside>
