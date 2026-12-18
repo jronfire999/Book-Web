@@ -22,4 +22,16 @@ npm run build
 node server/index.mjs
 ```
 
-The app should be migrated to Supabase-backed persistence and object storage before public production use. Never use predictable demo passwords or expose a Supabase service-role key in browser code.
+## First administrator (current SQLite runtime)
+
+For a fresh, empty self-hosted database, set these server-only environment variables before the first start:
+
+- `BOOTSTRAP_ADMIN_EMAIL` — the administrator's email address.
+- `BOOTSTRAP_ADMIN_PASSWORD` — a unique password with at least 16 characters.
+- `BOOTSTRAP_ADMIN_NAME` — optional display name.
+
+The server creates one `super_admin` only when the `users` table is empty. It never logs the password and will not overwrite an existing account. Remove the bootstrap variables after the first successful start.
+
+## Production deployment status
+
+The current API runtime still uses SQLite and local disk paths. The asynchronous PostgreSQL adapter and Railway worker are foundations only; the upload pipeline, session/auth layer, and all API routes are not yet migrated to Supabase. Do not deploy this branch to Vercel or expose it publicly until that migration and the production checks are complete. Never expose a Supabase service-role key in browser code.
