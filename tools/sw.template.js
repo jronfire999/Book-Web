@@ -1,4 +1,4 @@
-/* Athenaeum service worker — app shell + reader engine precache, runtime image cache. Build id: __BUILD__ */
+/* মুক্তপাতা service worker — app shell + reader engine precache, runtime image cache. Build id: __BUILD__ */
 const BUILD = '__BUILD__';
 const SHELL = `lib-shell-${BUILD}`, IMAGES = 'lib-covers', RUNTIME = 'lib-runtime';
 const PRECACHE = __PRECACHE__;

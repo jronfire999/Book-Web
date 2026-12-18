@@ -45,7 +45,7 @@ export { Hero };
 export function InstallPromo() {
   const pwa = usePwa(); const st = pwaStatus(pwa); const config = useStore((s) => s.config);
   if (config?.offline?.pwaEnabled === false || st === 'installed' || !config?.homepage?.showInstallBanner) return null;
-  return <section className="install-sec" aria-label="Install the app"><div><h3>Take the library with you</h3><p>Install Athenaeum as an app, then download books to read offline. Bookmarks and progress sync when you’re back online.</p></div>
+  return <section className="install-sec" aria-label="Install the app"><div><h3>Take the library with you</h3><p>Install মুক্তপাতা as an app, then download books to read offline. Bookmarks and progress sync when you’re back online.</p></div>
     <button className="btn primary lg" onClick={() => (st === 'available' ? install() : setState({ installOpen: true }))}><Icon n="install" />{st === 'requested' ? 'Waiting for your choice…' : 'Install app'}</button></section>;
 }
 export function Home() {
@@ -218,8 +218,8 @@ export function Downloads() {
 export function InstallDialog() {
   const open = useStore((s) => s.installOpen); const pwa = usePwa(); const st = pwaStatus(pwa); const ins = instructions();
   if (!open) return null;
-  return <Modal title="Install Athenaeum" onClose={() => setState({ installOpen: false })}>
-    {st === 'installed' ? <p><Icon n="check" /> Athenaeum is installed on this device.</p> : st === 'available' || st === 'requested' ? <><p className="muted-p">Install the library as an app: it opens in its own window and works offline for downloaded books.</p><button className="btn primary lg" disabled={st === 'requested'} onClick={async () => { const ok = await install(); if (ok) setState({ installOpen: false }); }}>{st === 'requested' ? 'Waiting for your choice…' : 'Install now'}</button></> :
+  return <Modal title="Install মুক্তপাতা" onClose={() => setState({ installOpen: false })}>
+    {st === 'installed' ? <p><Icon n="check" /> মুক্তপাতা is installed on this device.</p> : st === 'available' || st === 'requested' ? <><p className="muted-p">Install the library as an app: it opens in its own window and works offline for downloaded books.</p><button className="btn primary lg" disabled={st === 'requested'} onClick={async () => { const ok = await install(); if (ok) setState({ installOpen: false }); }}>{st === 'requested' ? 'Waiting for your choice…' : 'Install now'}</button></> :
       st === 'unavailable' ? <div className="note">{pwa.swError || 'This browser can’t install web apps here. Installation needs HTTPS (or localhost) and a modern browser.'}</div> : <><h3 style={{ marginBottom: 6 }}>{ins.title}</h3><ol className="steps">{ins.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>{ins.note && <div className="note">{ins.note}</div>}<p className="note" style={{ marginTop: 12 }}>Detected: {platform.os} · {platform.browser}. Your browser hasn’t offered a one-tap install, so these manual steps apply.</p></>}</Modal>;
 }
 export function SettingsPage() {

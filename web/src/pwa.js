@@ -35,17 +35,17 @@ export async function install() {
 }
 export function instructions() {
   const p = platform;
-  if (p.ios) return { title: 'Add to Home Screen (Safari)', steps: p.safari ? ['Tap the Share button in Safari’s toolbar (the square with an arrow).', 'Scroll down and choose “Add to Home Screen”.', 'Tap “Add”. Athenaeum now opens like an app.'] : ['Open this page in Safari — iPhone and iPad can only install web apps from Safari.', 'Then tap Share → “Add to Home Screen” → “Add”.'], note: 'iOS does not show an automatic install prompt, so this one-time manual step is required.' };
+  if (p.ios) return { title: 'Add to Home Screen (Safari)', steps: p.safari ? ['Tap the Share button in Safari’s toolbar (the square with an arrow).', 'Scroll down and choose “Add to Home Screen”.', 'Tap “Add”. মুক্তপাতা now opens like an app.'] : ['Open this page in Safari — iPhone and iPad can only install web apps from Safari.', 'Then tap Share → “Add to Home Screen” → “Add”.'], note: 'iOS does not show an automatic install prompt, so this one-time manual step is required.' };
   if (p.mac && p.safari) return { title: 'Add to Dock (Safari)', steps: ['In the menu bar choose File → “Add to Dock…”.', 'Confirm the name and click “Add”.'], note: 'Requires macOS Sonoma or later.' };
   if (p.firefox) return { title: 'Firefox', steps: p.android ? ['Open the ⋮ menu.', 'Choose “Install”.'] : ['Firefox on desktop cannot install web apps. Open this site in Chrome or Edge to install it, or just keep using it in a tab — offline downloads still work.'] };
   if (p.samsung) return { title: 'Samsung Internet', steps: ['Open the ☰ menu.', 'Choose “Add page to” → “Home screen”.'] };
   if (p.android) return { title: 'Install on Android', steps: ['Open the browser menu (⋮).', 'Choose “Install app” or “Add to Home screen”.'] };
-  if (p.mac || p.win) return { title: `Install in ${p.browser}`, steps: [`Look for the install icon in the address bar (a small monitor with a down-arrow), or open the ⋮ menu → “Install Athenaeum…”.`, 'Click “Install”. The app opens in its own window.'] };
+  if (p.mac || p.win) return { title: `Install in ${p.browser}`, steps: [`Look for the install icon in the address bar (a small monitor with a down-arrow), or open the ⋮ menu → “Install মুক্তপাতা…”.`, 'Click “Install”. The app opens in its own window.'] };
   return { title: 'Install', steps: ['Use your browser’s menu and look for “Install app” or “Add to Home screen”.'] };
 }
 export function initPwa(enabled = true) {
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; set({ prompt: true }); });
-  addEventListener('appinstalled', () => { deferred = null; set({ installed: true, prompt: false, requested: false }); toast('Athenaeum is installed. Open it from your apps.', { kind: 'success' }); });
+  addEventListener('appinstalled', () => { deferred = null; set({ installed: true, prompt: false, requested: false }); toast('মুক্তপাতা is installed. Open it from your apps.', { kind: 'success' }); });
   matchMedia('(display-mode: standalone)').addEventListener?.('change', (e) => set({ installed: e.matches }));
   if (!('serviceWorker' in navigator) || !window.isSecureContext) { set({ swError: window.isSecureContext ? 'Service workers are not supported in this browser.' : 'Offline features need HTTPS (or localhost).' }); return; }
   if (!enabled) { navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())); return; }
