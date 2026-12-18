@@ -110,7 +110,12 @@ async function handle(req, res) {
   }
 
   if (p === '/api/health' && ['GET', 'HEAD'].includes(req.method)) {
-    const pdfProcessing = await toolAvailable('pdfinfo', ['-v']);
+    const [metadata, textExtraction, thumbnails] = await Promise.all([
+      toolAvailable('pdfinfo', ['-v']),
+      toolAvailable('pdftotext', ['-v']),
+      toolAvailable('pdftoppm', ['-v'])
+    ]);
+    const pdfProcessing = metadata && textExtraction && thumbnails;
     return json(res, { ok: pdfProcessing, service: 'muktopata', pdfProcessing }, pdfProcessing ? 200 : 503, { 'Cache-Control': 'no-store' });
   }
 

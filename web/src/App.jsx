@@ -20,7 +20,7 @@ function Header() {
   useEffect(() => { const h = (e) => ref.current && !ref.current.contains(e.target) && setProf(false); addEventListener('mousedown', h); return () => removeEventListener('mousedown', h); }, []);
   useEscape(() => setProf(false), prof);
   return <header className="hdr"><div className="wrap in">
-    <Link to="/" className="brand" aria-label={`${br?.logoText || 'Library'} home`}>{br?.logo ? <img src={`/media/${br.logo}`} alt="" /> : <BrandMark />}<span>{br?.logoText || config?.general?.siteName || 'মুক্তপাতা'}{br?.headerTagline !== false && <small>Digital Library</small>}</span></Link>
+    <Link to="/" className="brand" aria-label={`${br?.logoText || 'Library'} home`}>{br?.logo ? <img src={`/media/${br.logo}`} alt="" /> : <BrandMark />}<span>{br?.logoText || config?.general?.siteName || 'মুক্তপাতা'}{br?.headerTagline !== false && <small>ডিজিটাল পাঠাগার</small>}</span></Link>
     <nav className="hdr-actions" aria-label="Main controls">
       <button className="icon-btn" aria-label="Search the library" onClick={() => setState({ searchOpen: true })}><Icon n="search" size={22} /></button>
       <div style={{ position: 'relative' }} ref={ref}>
