@@ -232,10 +232,16 @@ if (
 ) {
   const bootstrapEmail = process.env.BOOTSTRAP_ADMIN_EMAIL?.trim().toLowerCase();
   const bootstrapPassword = process.env.BOOTSTRAP_ADMIN_PASSWORD;
-  // Promote exactly the first self-registered reader to Admin. The bootstrap Super Admin remains intact.
-  db.exec(`CREATE TRIGGER IF NOT EXISTS promote_first_reader_to_admin AFTER INSERT ON users
-    WHEN NEW.role='user' AND (SELECT COUNT(*) FROM users WHERE role='user')=1
-    BEGIN UPDATE users SET role='admin' WHERE id=NEW.id; END;`);
+  // Promote exactly one first self-registered reader to Admin. A durable flag prevents later sign-ups
+  // from being promoted again after the first account's role changes from user to admin.
+  db.exec(`CREATE TABLE IF NOT EXISTS system_flags(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+    DROP TRIGGER IF EXISTS promote_first_reader_to_admin;
+    CREATE TRIGGER promote_first_reader_to_admin AFTER INSERT ON users
+      WHEN NEW.role='user' AND NOT EXISTS (SELECT 1 FROM system_flags WHERE key='first_reader_promoted')
+      BEGIN
+        UPDATE users SET role='admin' WHERE id=NEW.id;
+        INSERT OR IGNORE INTO system_flags(key,value) VALUES('first_reader_promoted','1');
+      END;`);
   if (bootstrapEmail || bootstrapPassword) {
     if (!bootstrapEmail || !bootstrapPassword || bootstrapPassword.length < 16 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(bootstrapEmail)) {
       throw new Error('Set a valid BOOTSTRAP_ADMIN_EMAIL and a BOOTSTRAP_ADMIN_PASSWORD of at least 16 characters.');
