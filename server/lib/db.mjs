@@ -170,6 +170,7 @@ export function getSetting(key) {
   const merged = mergeDeep(DEFAULTS[key], v);
   if (key === 'general' && process.env.SITE_NAME) {
     merged.siteName = process.env.SITE_NAME;
+    if (typeof merged.contactEmail === 'string' && merged.contactEmail.endsWith('.example')) merged.contactEmail = '';
     merged.tagline = process.env.SITE_TAGLINE || 'সবার জন্য উন্মুক্ত ডিজিটাল পাঠাগার';
     merged.description = process.env.SITE_DESCRIPTION || 'মুক্তপাতা — বাংলা ও বিশ্বের বইয়ের ডিজিটাল পাঠাগার।';
     merged.aboutText = process.env.SITE_DESCRIPTION || merged.description;
