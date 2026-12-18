@@ -244,8 +244,14 @@ if (
   const bootstrapPassword = process.env.BOOTSTRAP_ADMIN_PASSWORD;
   // Promote exactly one first self-registered reader to Admin. A durable flag prevents later sign-ups
   // from being promoted again after the first account's role changes from user to admin.
-  db.exec(`CREATE TABLE IF NOT EXISTS system_flags(key TEXT PRIMARY KEY, value TEXT NOT NULL);
-    DROP TRIGGER IF EXISTS promote_first_reader_to_admin;
+  db.exec('CREATE TABLE IF NOT EXISTS system_flags(key TEXT PRIMARY KEY, value TEXT NOT NULL)');
+  // If a reader account predates this bootstrap rule, promote the earliest one once and lock the flag.
+  const firstExistingReader = get("SELECT id FROM users WHERE role='user' ORDER BY created_at,id LIMIT 1");
+  if (firstExistingReader && !get("SELECT 1 FROM system_flags WHERE key='first_reader_promoted'")) {
+    run("UPDATE users SET role='admin' WHERE id=?", firstExistingReader.id);
+    run("INSERT OR IGNORE INTO system_flags(key,value) VALUES('first_reader_promoted','1')");
+  }
+  db.exec(`DROP TRIGGER IF EXISTS promote_first_reader_to_admin;
     CREATE TRIGGER promote_first_reader_to_admin AFTER INSERT ON users
       WHEN NEW.role='user' AND NOT EXISTS (SELECT 1 FROM system_flags WHERE key='first_reader_promoted')
       BEGIN
