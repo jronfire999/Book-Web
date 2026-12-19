@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /me
+Disallow: /read/
+Disallow: /api/
+Sitemap: https://muktopata.vercel.app/sitemap.xml
