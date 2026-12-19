@@ -177,3 +177,21 @@ export function setSetting(key, value) {
 }
 export const allSettings = () => Object.fromEntries(Object.keys(DEFAULTS).map((k) => [k, getSetting(k)]));
 export const J = (s, d) => { try { return JSON.parse(s); } catch { return d; } };
+
+
+// ---- Muktopata catalogue data normalization (safe, idempotent) ------------
+run("UPDATE books SET cover_mode='custom', updated_at=? WHERE id IN (3,4) AND front_cover IS NOT NULL AND cover_mode<>'custom'", now());
+run("UPDATE books SET author=trim(substr(subtitle, instr(subtitle, ' - ')+3)), updated_at=? WHERE id IN (3,4) AND instr(subtitle, ' - ')>0 AND (author='' OR author='Tufan')", now());
+run("UPDATE books SET author='হুমায়ূন আহমেদ', updated_at=? WHERE id=1 AND title='অপেক্ষা' AND (author='' OR author='Tufan')", now());
+const ensureCategory = (name, slug, description) => {
+  let row = get('SELECT id FROM categories WHERE slug=?', slug);
+  if (!row) {
+    const result = run('INSERT INTO categories(parent_id,name,slug,description,sort) VALUES(NULL,?,?,?,(SELECT COALESCE(MAX(sort),0)+1 FROM categories))', name, slug, description);
+    row = { id: Number(result.lastInsertRowid) };
+  }
+  return row.id;
+};
+const fictionCategoryId = ensureCategory('বাংলা উপন্যাস', 'bangla-novel', 'বাংলা ভাষার উপন্যাস ও কথাসাহিত্য।');
+const healthCategoryId = ensureCategory('স্বাস্থ্য ও জীবনযাপন', 'health-lifestyle', 'স্বাস্থ্য, সুস্থতা ও জীবনযাপনবিষয়ক বই।');
+run('UPDATE books SET category_id=?, updated_at=? WHERE id IN (1,3,4) AND category_id IS NULL', fictionCategoryId, now());
+run('UPDATE books SET category_id=?, updated_at=? WHERE id=2 AND category_id IS NULL', healthCategoryId, now());
