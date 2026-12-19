@@ -60,7 +60,7 @@ function Menu() {
       <I to="/me/recent" icon="eye" label="Recently Viewed" /><I to="/me/stats" icon="chart" label="Reading Statistics" /><I to="/me/downloads" icon="download" label="My Downloads" />
       <h4>Explore</h4><I to="/collections" icon="layers" label="Collections & Series" />
       <h4>Preferences</h4><I to="/themes" icon="palette" label="Themes" /><I to="/settings" icon="gear" label="Settings" />
-      {config?.offline?.pwaEnabled !== false && st !== 'installed' && <I icon="install" label="Install app" onClick={() => setState({ installOpen: true })} />}
+      {config?.offline?.pwaEnabled !== false && st !== 'installed' && <I icon="install" label="Install app" onClick={() => st === 'available' ? install() : setState({ installOpen: true })} />}
       <h4>Library</h4><I to="/about" icon="info" label="About Library" /><I to="/help" icon="help" label="Help & Support" />
       {user?.isStaff && <><h4>Staff</h4><I to="/admin" icon="shield" label="Admin Control Center" /></>}
     </div></aside></>;
@@ -91,7 +91,7 @@ function AuthModal() {
 function Footer() {
   const { config } = useStore((s) => ({ config: s.config })); const pwa = usePwa(); const br = config?.branding; const st = pwaStatus(pwa);
   return <footer className="foot"><div className="wrap in"><div><b style={{ fontFamily: 'var(--font-head)', color: 'var(--text)' }}>{br?.logoText}</b><div>{br?.footerText}</div></div>
-    <div>{(br?.footerLinks || []).map((l) => <Link key={l.url} to={l.url}>{l.label}</Link>)}{config?.offline?.pwaEnabled !== false && st !== 'installed' && <a href="#install" onClick={(e) => { e.preventDefault(); setState({ installOpen: true }); }}>Install app</a>}</div></div></footer>;
+    <div>{(br?.footerLinks || []).map((l) => <Link key={l.url} to={l.url}>{l.label}</Link>)}{config?.offline?.pwaEnabled !== false && st !== 'installed' && <a href="#install" onClick={(e) => { e.preventDefault(); st === 'available' ? install() : setState({ installOpen: true }); }}>Install app</a>}</div></div></footer>;
 }
 
 function Routes() {
