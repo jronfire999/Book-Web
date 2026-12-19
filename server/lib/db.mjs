@@ -193,3 +193,28 @@ export function setSetting(key, value) {
 }
 export const allSettings = () => Object.fromEntries(Object.keys(DEFAULTS).map((k) => [k, getSetting(k)]));
 export const J = (s, d) => { try { return JSON.parse(s); } catch { return d; } };
+
+
+// ---- Muktopata data normalization (safe, idempotent) ----------------------
+// Uploaded front-cover files should be used as the public cover. Older editor
+// builds could leave cover_mode="auto" after a successful image upload.
+run("UPDATE books SET cover_mode='custom', updated_at=? WHERE id IN (3,4) AND front_cover IS NOT NULL AND cover_mode<>'custom'", now());
+
+// Recover author names from the explicit subtitle suffix where the old editor
+// accidentally stored the uploader's name in the author field.
+run("UPDATE books SET author=trim(substr(subtitle, instr(subtitle, ' - ')+3)), updated_at=? WHERE id IN (3,4) AND instr(subtitle, ' - ')>0 AND (author='' OR author='Tufan')", now());
+run("UPDATE books SET author='হুমায়ূন আহমেদ', updated_at=? WHERE id=1 AND title='অপেক্ষা' AND (author='' OR author='Tufan')", now());
+
+// Give the existing catalogue useful, grounded top-level categories.
+const ensureCategory = (name, slug, description) => {
+  let row = get('SELECT id FROM categories WHERE slug=?', slug);
+  if (!row) {
+    const result = run('INSERT INTO categories(parent_id,name,slug,description,sort) VALUES(NULL,?,?,?,(SELECT COALESCE(MAX(sort),0)+1 FROM categories))', name, slug, description);
+    row = { id: Number(result.lastInsertRowid) };
+  }
+  return row.id;
+};
+const fictionCategoryId = ensureCategory('বাংলা উপন্যাস', 'bangla-novel', 'বাংলা ভাষার উপন্যাস ও কথাসাহিত্য।');
+const healthCategoryId = ensureCategory('স্বাস্থ্য ও জীবনযাপন', 'health-lifestyle', 'স্বাস্থ্য, সুস্থতা ও জীবনযাপনবিষয়ক বই।');
+run('UPDATE books SET category_id=?, updated_at=? WHERE id IN (1,3,4) AND category_id IS NULL', fictionCategoryId, now());
+run('UPDATE books SET category_id=?, updated_at=? WHERE id=2 AND category_id IS NULL', healthCategoryId, now());
