@@ -43,10 +43,16 @@ export function instructions() {
   if (p.mac || p.win) return { title: `Install in ${p.browser}`, steps: [`Look for the install icon in the address bar (a small monitor with a down-arrow), or open the ⋮ menu → “Install মুক্তপাতা…”.`, 'Click “Install”. The app opens in its own window.'] };
   return { title: 'Install', steps: ['Use your browser’s menu and look for “Install app” or “Add to Home screen”.'] };
 }
-export function initPwa(enabled = true) {
+let installEventsCaptured = false;
+export function captureInstallEvents() {
+  if (installEventsCaptured) return;
+  installEventsCaptured = true;
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; set({ prompt: true }); });
   addEventListener('appinstalled', () => { deferred = null; set({ installed: true, prompt: false, requested: false }); toast('মুক্তপাতা is installed. Open it from your apps.', { kind: 'success' }); });
   matchMedia('(display-mode: standalone)').addEventListener?.('change', (e) => set({ installed: e.matches }));
+}
+export function initPwa(enabled = true) {
+  captureInstallEvents();
   if (!('serviceWorker' in navigator) || !window.isSecureContext) { set({ swError: window.isSecureContext ? 'Service workers are not supported in this browser.' : 'Offline features need HTTPS (or localhost).' }); return; }
   if (!enabled) { navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())); return; }
   navigator.serviceWorker.register('/sw.js').then((reg) => {
