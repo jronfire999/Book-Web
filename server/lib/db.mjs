@@ -183,6 +183,7 @@ export const J = (s, d) => { try { return JSON.parse(s); } catch { return d; } }
 run("UPDATE books SET cover_mode='custom', updated_at=? WHERE id IN (3,4) AND front_cover IS NOT NULL AND cover_mode<>'custom'", now());
 run("UPDATE books SET author=trim(substr(subtitle, instr(subtitle, ' - ')+3)), updated_at=? WHERE id IN (3,4) AND instr(subtitle, ' - ')>0 AND (author='' OR author='Tufan')", now());
 run("UPDATE books SET author='হুমায়ূন আহমেদ', updated_at=? WHERE id=1 AND title='অপেক্ষা' AND (author='' OR author='Tufan')", now());
+run("UPDATE books SET author='হুমায়ূন আহমেদ', subtitle='দরজার ওপাশে - হুমায়ূন আহমেদ', updated_at=? WHERE id=4 AND title='দরজার ওপাশে'", now());
 const ensureCategory = (name, slug, description) => {
   let row = get('SELECT id FROM categories WHERE slug=?', slug);
   if (!row) {
