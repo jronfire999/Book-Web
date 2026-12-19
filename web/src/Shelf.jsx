@@ -38,7 +38,7 @@ export const Book3D = memo(function Book3D({ book, mode = 'covers', badge, progr
       <span className="face back" aria-hidden="true"><span className="back-copy"><b>{book.title}</b>{book.author && <i>{book.author}</i>}<p>{book.description || "মুক্তপাতা ডিজিটাল লাইব্রেরি"}</p><small>MUKTOPATA</small></span><span className="back-mark" /></span>
       <span className="face spine-side" />
       <span className="face pages-side" />
-      <span className="face top-side" />
+      <span className="face top-side" /><span className="face bottom-side" />
     </span>{extras}<span className="bk-shadow" /></Tag>;
 });
 
