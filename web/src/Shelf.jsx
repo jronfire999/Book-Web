@@ -35,6 +35,7 @@ export const Book3D = memo(function Book3D({ book, mode = 'covers', badge, progr
   return <Tag {...props} className={`bk bk-covers cs-${book.coverStyle || 'hardcover'} ${tag?.cls || ''}`} style={{ ...common, ...(size ? { '--bw': size + 'px' } : {}), '--lean': lean + 'deg' }} aria-label={label} title={label}>
     <span className="b3d">
       <span className="face front"><CoverImg book={book} eager={eager} /><span className="gloss" /></span>
+      <span className="face back" aria-hidden="true"><span className="back-copy"><b>{book.title}</b>{book.author && <i>{book.author}</i>}<p>{book.description || "মুক্তপাতা ডিজিটাল লাইব্রেরি"}</p><small>MUKTOPATA</small></span><span className="back-mark" /></span>
       <span className="face spine-side" />
       <span className="face pages-side" />
       <span className="face top-side" />
