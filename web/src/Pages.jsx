@@ -260,11 +260,11 @@ export function StaticPage({ kind }) {
 
 /* ---------- Search ---------- */
 export function SearchOverlay() {
-  const open = useStore((s) => s.searchOpen); const online = useStore((s) => s.online); const config = useStore((s) => s.config);
+  const open = useStore((s) => s.searchOpen); const searchQuery = useStore((s) => s.searchQuery); const online = useStore((s) => s.online); const config = useStore((s) => s.config);
   const [q, setQ] = useState(''); const [f, setF] = useState({ category: '', language: '', author: '', sort: '', content: false, offlineOnly: false }); const [items, setItems] = useState([]); const [total, setTotal] = useState(0); const [facets, setFacets] = useState(null);
   const [state, setS] = useState({ loading: false, error: null }); const dq = useDebounced(q, 250); const off = useOfflineBooks(); const input = useRef(null);
   const close = () => setState({ searchOpen: false }); useEscape(close, open);
-  useEffect(() => { if (open) { setTimeout(() => input.current?.focus(), 50); document.body.style.overflow = 'hidden'; if (online && !facets) api('/facets').then(setFacets).catch(() => {}); } return () => { document.body.style.overflow = ''; }; }, [open]);
+  useEffect(() => { if (open) { setQ(searchQuery || ''); setTimeout(() => input.current?.focus(), 50); document.body.style.overflow = 'hidden'; if (online && !facets) api('/facets').then(setFacets).catch(() => {}); } return () => { document.body.style.overflow = ''; }; }, [open, searchQuery]);
   const runSearch = async (offset = 0) => {
     setS({ loading: true, error: null });
     try {
