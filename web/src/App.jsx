@@ -114,6 +114,7 @@ function Routes() {
   else if (path === '/about' || path === '/help') body = <StaticPage kind={path.slice(1)} />;
   else if (path === '/search') { body = <Home />; }
   else body = <NotFound />;
+  if (path === '/' && !isStandalone()) return <main id="main">{body}</main>;
   return <><Header /><main id="main">{body}</main><Footer /></>;
 }
 
