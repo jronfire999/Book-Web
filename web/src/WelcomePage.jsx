@@ -15,7 +15,7 @@ export default function WelcomePage() {
     if (status === 'available') await install();
     else setState({ installOpen: true });
   };
-  const onSearch = (e) => { e.preventDefault(); setState({ searchOpen: true }); };
+  const onSearch = (e) => { e.preventDefault(); setState({ searchOpen: true, searchQuery: term }); };
   return <main className="welcome-page">
     <div className="welcome-orbit welcome-orbit-a" aria-hidden="true" />
     <div className="welcome-orbit welcome-orbit-b" aria-hidden="true" />
