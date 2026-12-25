@@ -5,6 +5,7 @@ import { Icon, Modal, Toasts, ConfirmHost, Spinner, useEscape, useFocusTrap, use
 import { api, ApiError } from './api.js';
 import { usePwa, pwaStatus, install, isStandalone } from './pwa.js';
 import { Home, BookPage, CollectionPage, CollectionsIndex, ShelfPage, MePage, SettingsPage, ThemesPage, StaticPage, SearchOverlay, InstallDialog, NotFound } from './Pages.jsx';
+import WelcomePage from './WelcomePage.jsx';
 
 const Reader = lazy(() => import('./reader/Reader.jsx'));
 const Admin = lazy(() => import('./admin/Admin.jsx'));
@@ -100,7 +101,8 @@ function Routes() {
   if ((m = R('/read/:id'))) return <Suspense fallback={<Loading />}><Reader id={+m.id} q={q} /></Suspense>;
   if (path === '/admin' || path.startsWith('/admin/')) return <Suspense fallback={<Loading />}><Admin path={path} q={q} /></Suspense>;
   let body;
-  if (path === '/') body = <Home />;
+  if (path === '/') body = isStandalone() ? <Home /> : <WelcomePage />;
+  else if (path === '/library') body = <Home />;
   else if ((m = R('/book/:id'))) body = <BookPage key={m.id} id={+m.id} />;
   else if (path === '/collections') body = <CollectionsIndex />;
   else if ((m = R('/collection/:slug'))) body = <CollectionPage key={m.slug} slug={m.slug} />;
