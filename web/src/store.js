@@ -9,7 +9,7 @@ const PREF_DEFAULTS = { shelfStyle: null, wifiOnly: false, autoUpdate: false, do
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 let S = {
   config: null, configError: null, ready: false, user: load('lib.user', null), online: navigator.onLine, theme: localStorage.getItem('lib.theme') || null,
-  prefs: { ...PREF_DEFAULTS, ...load('lib.prefs', {}) }, ub: {}, marks: [], notes: [], pending: 0, sync: { state: 'idle', last: load('lib.lastSync', 0), error: null }, toasts: [], authOpen: null, menuOpen: false, searchOpen: false,
+  prefs: { ...PREF_DEFAULTS, ...load('lib.prefs', {}) }, ub: {}, marks: [], notes: [], pending: 0, sync: { state: 'idle', last: load('lib.lastSync', 0), error: null }, toasts: [], authOpen: null, menuOpen: false, searchOpen: false, searchQuery: '',
 };
 export const getState = () => S;
 export function setState(p) { S = { ...S, ...(typeof p === 'function' ? p(S) : p) }; listeners.forEach((l) => l()); }
