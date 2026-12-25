@@ -32,11 +32,11 @@ export default function WelcomePage() {
             <h2 id="welcome-app-title">Muktopata App</h2>
             <span className="welcome-free">100% FREE</span>
             <p className="welcome-bengali">আপনার প্রিয় মুক্তপাতা, এবার অ্যাপে</p>
-            <div className="welcome-devices"><span>▯ Android Phone</span><i>•</i><span>▯ Tablet</span><i>•</i><span>▭ Android TV</span></div>
+            <div className="welcome-devices"><span>Android Phone</span><i>•</i><span>Tablet</span><i>•</i><span>Android TV</span></div>
           </div>
         </div>
         <div className="welcome-download-area">
-          <button type="button" className="welcome-download" onClick={onDownload}><span aria-hidden="true">⇩</span> Download App <b aria-hidden="true">›</b></button>
+          <button type="button" className="welcome-download" onClick={onDownload}><span aria-hidden="true">⇩</span> Download App</button>
           <p>ডাউনলোড করতে বাটনে চাপ দিন</p>
         </div>
       </section>
