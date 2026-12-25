@@ -42,7 +42,7 @@ export default function WelcomePage() {
       </section>
       <div className="welcome-official"><span>✓</span><strong>Official &amp; Always Active Link:</strong> muktopata.vercel.app</div>
       <form className="welcome-search" onSubmit={onSearch}>
-        <span className="welcome-book" aria-hidden="true">♧</span>
+        <svg className="welcome-book" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 6.5c4.8-.9 8.8.1 12 3v17c-3.2-2.9-7.2-3.9-12-3V6.5Z"/><path d="M28 6.5c-4.8-.9-8.8.1-12 3v17c3.2-2.9 7.2-3.9 12-3V6.5Z"/></svg>
         <input aria-label="বইয়ের বাংলা বা English নাম লিখুন" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="বইয়ের বাংলা বা English নাম লিখুন" />
         <button type="submit" aria-label="Search books"><span /></button>
       </form>
