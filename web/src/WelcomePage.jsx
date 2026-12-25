@@ -44,7 +44,7 @@ export default function WelcomePage() {
       <form className="welcome-search" onSubmit={onSearch}>
         <svg className="welcome-book" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 6.5c4.8-.9 8.8.1 12 3v17c-3.2-2.9-7.2-3.9-12-3V6.5Z"/><path d="M28 6.5c-4.8-.9-8.8.1-12 3v17c3.2-2.9 7.2-3.9 12-3V6.5Z"/></svg>
         <input aria-label="বইয়ের বাংলা বা English নাম লিখুন" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="বইয়ের বাংলা বা English নাম লিখুন" />
-        <button type="submit" aria-label="Search books"><span /></button>
+        <button type="submit" aria-label="Search books"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.4"/><path d="m15.6 15.6 4.2 4.2"/></svg></button>
       </form>
       <a className="welcome-visit" href="/library" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▶</span> Visit Muktopata <b aria-hidden="true">↗</b></a>
       <footer className="welcome-footer">A world of books, one tap away.</footer>
