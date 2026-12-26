@@ -304,32 +304,46 @@ export function SearchOverlay() {
 export function RequestPage() {
   const user = useStore((s) => s.user);
   const online = useStore((s) => s.online);
-  const [form, setForm] = useState({ title: '', author: '', edition: '', details: '' });
+  const [lang, setLang] = useState('bn');
+  const [form, setForm] = useState({ title: '', username: '' });
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
+  const bn = lang === 'bn';
   const submit = async (e) => {
     e.preventDefault();
     if (!user) { setState({ authOpen: 'login' }); return; }
     setBusy(true); setError('');
     try {
-      await api('/me/book-requests', { method: 'POST', body: form });
-      setSent(true); setForm({ title: '', author: '', edition: '', details: '' });
-    } catch (x) { setError(x.message || 'Request could not be sent.'); }
+      await api('/me/book-requests', { method: 'POST', body: { title: form.title, author: form.username } });
+      setSent(true); setForm({ title: '', username: '' });
+    } catch (x) { setError(x.message || (bn ? 'অনুরোধ পাঠানো যায়নি। আবার চেষ্টা করুন।' : 'Your request could not be sent. Please try again.')); }
     finally { setBusy(false); }
   };
   return <div className="wrap page request-page">
-    <Title sub="Tell the library team which book you would like us to add.">Request a Book</Title>
-    {sent && <div className="request-success" role="status"><Icon n="check" /><div><b>Request submitted</b><span>Your book request has been sent to the library team.</span></div><button type="button" onClick={() => setSent(false)} aria-label="Dismiss"><Icon n="close" size={18} /></button></div>}
-    {!user && <div className="note" style={{ marginBottom: 16 }}>Please sign in before submitting a book request.</div>}
-    {error && <div className="err-msg" role="alert">{error}</div>}
-    <form className="card request-form" onSubmit={submit}>
-      <label className="field"><span>Book title *</span><input required maxLength={180} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Enter the book name" /></label>
-      <label className="field"><span>Author *</span><input required maxLength={120} value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} placeholder="Author's name" /></label>
-      <label className="field"><span>Edition / language (optional)</span><input maxLength={120} value={form.edition} onChange={(e) => setForm({ ...form, edition: e.target.value })} placeholder="e.g. 2nd edition, Bangla" /></label>
-      <label className="field"><span>Additional details (optional)</span><textarea rows={4} maxLength={1200} value={form.details} onChange={(e) => setForm({ ...form, details: e.target.value })} placeholder="Publisher, ISBN, or any helpful information" /></label>
-      <button className="btn primary lg" disabled={busy || !online}>{busy ? <Spinner size={18} /> : <><Icon n="upload" size={17} /> Submit request</>}</button>
-      {!online && <small className="muted">Connect to the internet to send your request.</small>}
-    </form>
+    <section className="request-shell">
+      <div className="request-topline">
+        <div className="request-heading-icon"><Icon n="book-open" size={25} /></div>
+        <div className="request-lang" role="group" aria-label="Choose language">
+          <button type="button" className={bn ? 'selected' : ''} onClick={() => setLang('bn')}>বাংলা</button>
+          <button type="button" className={!bn ? 'selected' : ''} onClick={() => setLang('en')}>English</button>
+        </div>
+      </div>
+      <div className="request-intro">
+        <span className="request-kicker">{bn ? 'মুক্তপাতা · পাঠকের অনুরোধ' : 'MUKTOPATA · READER REQUEST'}</span>
+        <h1>{bn ? 'কোন বইটি খুঁজছেন?' : 'Which book are you looking for?'}</h1>
+        <p>{bn ? 'আপনার পছন্দের বইটি আমাদের জানান। আমরা সেটি লাইব্রেরিতে যুক্ত করার চেষ্টা করব।' : 'Tell us which book you would love to see in the library. We’ll do our best to add it.'}</p>
+      </div>
+      {sent && <div className="request-success" role="status"><Icon n="check" /><div><b>{bn ? 'অনুরোধ জমা হয়েছে' : 'Request submitted'}</b><span>{bn ? 'আপনার অনুরোধটি লাইব্রেরি টিমের কাছে পৌঁছে গেছে।' : 'Your request has been sent to the library team.'}</span></div><button type="button" onClick={() => setSent(false)} aria-label={bn ? 'বন্ধ করুন' : 'Dismiss'}><Icon n="close" size={18} /></button></div>}
+      {!user && <div className="request-signin"><Icon n="info" size={17} />{bn ? 'অনুরোধ পাঠাতে আগে আপনার অ্যাকাউন্টে লগইন করুন।' : 'Please sign in to submit your request.'}</div>}
+      {error && <div className="err-msg" role="alert">{error}</div>}
+      <form className="request-form request-form-modern" onSubmit={submit}>
+        <label className="request-field"><span>{bn ? 'আপনার ইউজার নাম' : 'Your username'} <i>*</i></span><div className="request-input-wrap"><Icon n="user-round" size={18} /><input required maxLength={80} value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} placeholder={bn ? 'ইউজার নাম লিখুন' : 'Enter your username'} /></div></label>
+        <label className="request-field"><span>{bn ? 'বইয়ের নাম' : 'Book title'} <i>*</i></span><div className="request-input-wrap"><Icon n="book" size={18} /><input required minLength={2} maxLength={180} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder={bn ? 'যে বইটি চান তার নাম লিখুন' : 'Enter the book title'} /></div></label>
+        <button className="request-submit" disabled={busy || !online || !form.title.trim() || !form.username.trim()}>{busy ? <Spinner size={18} /> : <><span>{bn ? 'অনুরোধ জমা দিন' : 'Send book request'}</span><Icon n="arrow-up-right" size={19} /></>}</button>
+        {!online && <small className="muted">{bn ? 'অনুরোধ পাঠাতে ইন্টারনেট সংযোগ প্রয়োজন।' : 'An internet connection is required to send your request.'}</small>}
+      </form>
+      <div className="request-footnote"><Icon n="shield-check" size={15} />{bn ? 'আপনার অনুরোধটি সরাসরি লাইব্রেরি টিমের কাছে যাবে।' : 'Your request goes directly to the library team.'}</div>
+    </section>
   </div>;
 }
