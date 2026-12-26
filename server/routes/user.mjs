@@ -132,4 +132,35 @@ export function register(r) {
     }
     json(res, { results, serverTime: now() });
   });
+  // ---- book requests from readers ----
+  r.post('/api/me/book-requests', async ({ req, res, user }) => {
+    needUser(user);
+    const b = await readJson(req);
+    const title = String(b.title || '').trim().slice(0, 180);
+    const author = String(b.author || '').trim().slice(0, 120);
+    const edition = String(b.edition || '').trim().slice(0, 120);
+    const details = String(b.details || '').trim().slice(0, 1200);
+    if (title.length < 2 || author.length < 2) fail(400, 'Please provide a book title and author.');
+    run(`CREATE TABLE IF NOT EXISTS book_requests (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, title TEXT NOT NULL,
+      author TEXT NOT NULL, edition TEXT NOT NULL DEFAULT '', details TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'pending', created_at INTEGER NOT NULL
+    )`);
+    run('INSERT INTO book_requests(user_id,title,author,edition,details,status,created_at) VALUES(?,?,?,?,?,?,?)',
+      user.id, title, author, edition, details, 'pending', now());
+    json(res, { ok: true }, 201);
+  });
+  r.get('/api/admin/book-requests', async ({ res, user }) => {
+    needUser(user);
+    if (!isStaff(user)) fail(403, 'Staff access required.');
+    run(`CREATE TABLE IF NOT EXISTS book_requests (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, title TEXT NOT NULL,
+      author TEXT NOT NULL, edition TEXT NOT NULL DEFAULT '', details TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'pending', created_at INTEGER NOT NULL
+    )`);
+    const items = all(`SELECT br.*, u.name requester_name, u.email requester_email
+      FROM book_requests br JOIN users u ON u.id=br.user_id ORDER BY br.created_at DESC LIMIT 300`);
+    json(res, { items });
+  });
+
 }
