@@ -230,3 +230,45 @@ input[type=color]{padding:3px;min-height:42px}textarea{min-height:90px;resize:ve
 .request-footnote svg{color:var(--accent);flex:none}
 .request-page .request-success{max-width:none;margin:0 0 16px}
 @media(max-width:520px){.request-page{padding-left:12px;padding-right:12px;padding-top:16px}.request-shell{padding:20px 16px;border-radius:22px}.request-intro{margin:23px 0 20px}.request-form-modern{padding:16px;border-radius:17px}.request-heading-icon{width:46px;height:46px;border-radius:15px}}
+
+/* ===== Muktopata editorial hero visuals ===== */
+.hero{isolation:isolate}
+.slide:not(.has-img)::before{filter:blur(0) saturate(1.12);transform:none}
+.slide:not(.has-img)::after{background:linear-gradient(90deg,rgba(8,13,22,.52) 0%,rgba(8,13,22,.16) 66%,rgba(8,13,22,.04) 100%)}
+.slide .eyebrow{color:#e9c78f}
+.slide h2{max-width:14ch;line-height:1.12;letter-spacing:-.035em}
+.slide p.d{font-size:clamp(.94rem,1.4vw,1.06rem);line-height:1.8;max-width:50ch}
+.slide .cta .btn{border-radius:999px;padding-inline:20px;min-height:46px}
+.slide .btn.primary{background:linear-gradient(110deg,#edc17e,#d99a55);box-shadow:0 10px 25px rgba(0,0,0,.2)}
+.hero-visual{position:relative;justify-self:center;width:min(100%,340px);height:300px;display:grid;place-items:center;perspective:1000px;isolation:isolate}
+.hero-visual-glow{position:absolute;width:235px;height:235px;border-radius:50%;background:radial-gradient(circle,rgba(246,198,129,.3),rgba(246,198,129,.04) 58%,transparent 72%);filter:blur(5px)}
+.hero-visual-book{position:absolute;width:158px;height:218px;border-radius:5px 13px 13px 5px;display:flex;flex-direction:column;justify-content:space-between;padding:20px 16px;box-shadow:16px 22px 35px rgba(0,0,0,.38),inset 5px 0 0 rgba(255,255,255,.13);transform-style:preserve-3d}
+.hero-visual-book::after{content:'';position:absolute;top:0;right:-8px;width:8px;height:100%;border-radius:0 4px 4px 0;background:linear-gradient(90deg,#d8c6a6,#796b5d);transform:skewY(-1deg);transform-origin:left}
+.hero-visual-book span{font-size:.72rem;letter-spacing:.18em;opacity:.8}
+.hero-visual-book.book-back{background:linear-gradient(145deg,#c99a60,#76513c);transform:translate(-42px,8px) rotate(-13deg);opacity:.86}
+.hero-visual-book.book-front{align-items:center;text-align:center;background:linear-gradient(150deg,#f2dfb9,#c99a65 72%,#8e6548);color:#30251d;transform:translate(28px,-2px) rotate(8deg);padding:25px 15px}
+.hero-visual-book.book-front b{font:800 1.65rem/1.1 var(--font-head);letter-spacing:-.04em}
+.hero-visual-book.book-front small{font-size:.52rem;letter-spacing:.18em;font-weight:800}
+.hero-visual-book .visual-mark{font-size:1.8rem;color:#795239}
+.hero-visual-orbit{position:absolute;border:1px solid rgba(245,211,160,.27);border-radius:50%;transform:rotate(-24deg)}
+.hero-visual-orbit.orbit-one{width:290px;height:125px}
+.hero-visual-orbit.orbit-two{width:245px;height:190px;transform:rotate(38deg);border-color:rgba(255,255,255,.13)}
+.visual-discovery .hero-visual-book.book-front{background:linear-gradient(145deg,#f1e3c8,#c7a16b)}
+.visual-stories .hero-visual-book.book-back{background:linear-gradient(145deg,#8f5265,#3d3048)}
+.visual-stories .hero-visual-book.book-front{background:linear-gradient(145deg,#f0d4bd,#bb8290);color:#402632}
+.visual-reading .hero-visual-book.book-back{background:linear-gradient(145deg,#4f8290,#203c4e)}
+.visual-reading .hero-visual-book.book-front{background:linear-gradient(145deg,#f2dfb9,#d3b477);color:#283644}
+@media(max-width:700px){
+ .hero{min-height:440px}
+ .slide{grid-template-columns:1fr;gap:0;padding:25px 25px 70px;align-content:center}
+ .slide h2{max-width:18ch;font-size:clamp(1.65rem,7vw,2.25rem)}
+ .slide p.d{max-width:42ch;font-size:.9rem}
+ .hero-visual{position:absolute;right:-26px;bottom:-54px;width:190px;height:190px;opacity:.36;transform:scale(.82);transform-origin:bottom right;pointer-events:none}
+ .hero-visual-book{width:115px;height:158px;padding:13px 10px}
+ .hero-visual-book.book-front b{font-size:1.15rem}
+ .hero-visual-book.book-front small{font-size:.4rem}
+ .hero-visual-orbit.orbit-one{width:220px;height:95px}
+ .hero-visual-orbit.orbit-two{width:190px;height:145px}
+ .slide .cta{position:relative;z-index:2}
+}
+@media(prefers-reduced-motion:reduce){.slide{transition:none}.hero-visual-book{transform:none!important}}
