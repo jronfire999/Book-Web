@@ -129,7 +129,7 @@ function BottomNavigation() {
     { to: '/library', icon: 'home', label: 'Home', active: path === '/' || path === '/library' },
     { to: '/me/favorites', icon: 'heart', label: 'Favorites', active: path === '/me/favorites' },
     { to: '/me/downloads', icon: 'download', label: 'Downloads', active: path === '/me/downloads' },
-    { to: '/request', icon: 'send', label: 'Request', active: path === '/request' },
+    { to: '/request', icon: 'upload', label: 'Request', active: path === '/request' },
     { to: '/settings', icon: 'gear', label: 'Settings', active: path === '/settings' || path === '/themes' || path === '/me' }
   ];
   return <nav className="bottom-nav" aria-label="Main navigation">
