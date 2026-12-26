@@ -29,11 +29,11 @@ function Hero({ hero }) {
     onTouchStart={(e) => (touch.current = e.touches[0].clientX)} onTouchEnd={(e) => { const dx = e.changedTouches[0].clientX - touch.current; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); }}
     onKeyDown={(e) => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); }}>
     {slides.map((s, k) => { const art = s.book || null; const bg = s.image || s.book?.cover || s.collection?.cover;
-      return <article key={s.id} className={`slide ${k === i ? 'on' : ''} ${s.image ? 'has-img' : ''}`} style={{ '--sl-bg': bg ? `url(${bg})` : 'none' }} aria-hidden={k !== i} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}`}>
+      return <article key={s.id} className={`slide ${k === i ? 'on' : ''} ${s.image ? 'has-img' : ''}`} style={{ '--sl-bg': bg ? `url(${bg})` : (s.gradient || 'linear-gradient(120deg,#162d35,#18283d 55%,#3a2540)') }} aria-hidden={k !== i} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}`}>
         <div><div className="eyebrow">{s.kind === 'book' ? 'Featured book' : s.kind === 'collection' ? 'Featured collection' : 'From the library'}</div><h2>{s.title}</h2>
           {art?.author && <div className="by">by {art.author}</div>}<p className="d">{s.description}</p>
           <div className="cta">{s.btn1 && <Link className="btn primary lg" to={s.btn1.url} tabIndex={k === i ? 0 : -1}>{s.btn1.label}</Link>}{s.btn2 && <Link className="btn ghost lg" to={s.btn2.url} tabIndex={k === i ? 0 : -1}>{s.btn2.label}</Link>}</div></div>
-        {art && <div className="art"><Book3D book={art} to={`/book/${art.id}`} eager={k === 0} /></div>}
+        {art && <div className="art"><Book3D book={art} to={`/book/${art.id}`} eager={k === 0} /></div>}{s.visual && <div className={`hero-visual ${s.visual}`} aria-hidden="true"><div className="hero-visual-glow" /><div className="hero-visual-book book-back"><span>{s.visualLabel || 'মুক্তপাতা'}</span></div><div className="hero-visual-book book-front"><span className="visual-mark">✦</span><b>{s.visualTitle || 'জ্ঞান'}</b><small>{s.visualCaption || 'READ · DISCOVER · GROW'}</small></div><div className="hero-visual-orbit orbit-one" /><div className="hero-visual-orbit orbit-two" /></div>}
       </article>; })}
     {n > 1 && <><button className="hero-arrow l" aria-label="Previous slide" onClick={() => go(-1)}><Icon n="left" /></button><button className="hero-arrow r" aria-label="Next slide" onClick={() => go(1)}><Icon n="right" /></button>
       <div className="hero-nav" role="tablist" aria-label="Choose slide">{slides.map((s, k) => <button key={s.id} role="tab" aria-selected={k === i} aria-label={`Slide ${k + 1}`} className={k === i ? 'on' : ''} onClick={() => { setI(k); setUser(true); }} />)}</div></>}
@@ -41,6 +41,11 @@ function Hero({ hero }) {
 }
 export { Hero };
 
+const DEFAULT_HERO_SLIDES = [
+  { id: 'muktopata-welcome-01', kind: 'custom', title: 'বইয়ের পাতায় খুলে যাক নতুন দিগন্ত', description: 'বাংলা ও বিশ্বের বই—আপনার প্রিয় পাঠের ঠিকানা এখন এক জায়গায়। খুঁজে নিন, আবিষ্কার করুন, আর শুরু করুন নতুন এক পাঠযাত্রা।', btn1Label: 'লাইব্রেরি ঘুরে দেখুন', btn1Url: '/library', btn2Label: 'বই খুঁজুন', btn2Url: '/library', enabled: true, visual: 'visual-discovery', visualTitle: 'আবিষ্কার', visualLabel: 'মুক্তপাতা', visualCaption: 'A WORLD OF BOOKS', gradient: 'linear-gradient(118deg,#142e35 0%,#1c3540 48%,#46314a 100%)' },
+  { id: 'muktopata-welcome-02', kind: 'custom', title: 'আপনার পরবর্তী প্রিয় বইটি অপেক্ষায়', description: 'নতুন লেখক, নতুন ভাবনা, আর অসংখ্য গল্পের ভেতর থেকে বেছে নিন আপনার পরের বই। পছন্দের বই না পেলে আমাদের জানান।', btn1Label: 'বইয়ের অনুরোধ দিন', btn1Url: '/request', btn2Label: 'লাইব্রেরি দেখুন', btn2Url: '/library', enabled: true, visual: 'visual-stories', visualTitle: 'গল্প', visualLabel: 'STORIES', visualCaption: 'FIND YOUR NEXT READ', gradient: 'linear-gradient(118deg,#34243a 0%,#55334a 48%,#263b4c 100%)' },
+  { id: 'muktopata-welcome-03', kind: 'custom', title: 'যেখানেই থাকুন, পড়া থাকুক সঙ্গে', description: 'নিজের গতিতে পড়ুন, প্রিয় বই সংরক্ষণ করুন, আর সুবিধামতো অফলাইনে পড়ার জন্য বই ডাউনলোড করে রাখুন।', btn1Label: 'পড়া শুরু করুন', btn1Url: '/library', btn2Label: 'ডাউনলোড দেখুন', btn2Url: '/me/downloads', enabled: true, visual: 'visual-reading', visualTitle: 'পড়ুন', visualLabel: 'READ ANYWHERE', visualCaption: 'YOUR LIBRARY · YOUR WAY', gradient: 'linear-gradient(118deg,#172b42 0%,#244c57 52%,#665039 100%)' }
+];
 /* ---------- Home ---------- */
 export function InstallPromo() {
   const pwa = usePwa(); const st = pwaStatus(pwa); const config = useStore((s) => s.config);
@@ -61,7 +66,7 @@ export function Home() {
   }
   if (error) return <div className="wrap page"><ErrorState error={error} retry={reload} /></div>;
   return <div className="wrap">
-    {loading ? <div className="hero" style={{ background: 'var(--panel)' }}><Skeleton w="100%" h="100%" r={0} /></div> : data.hero.enabled && <Hero hero={data.hero} />}
+    {loading ? <div className="hero" style={{ background: 'var(--panel)' }}><Skeleton w="100%" h="100%" r={0} /></div> : data.hero.enabled && <Hero hero={{ ...data.hero, slides: [...(data.hero.slides || []), ...DEFAULT_HERO_SLIDES.slice(0, Math.max(0, 3 - (data.hero.slides || []).length))] }} />}
     {hp?.promoEnabled && hp.promoText && <div className="promo"><span>{hp.promoText}</span>{hp.promoLink && <Link className="btn sm primary" to={hp.promoLink}>Learn more</Link>}</div>}
     <div className="shelves">{loading ? Array.from({ length: 3 }, (_, k) => <BookShelf key={k} loading />) : data.shelves.map((s) => <BookShelf key={s.id} shelf={s} />)}
       {!loading && <InstallPromo />}</div></div>;
