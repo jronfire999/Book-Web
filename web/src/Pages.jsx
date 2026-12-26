@@ -320,7 +320,7 @@ export function RequestPage() {
   };
   return <div className="wrap page request-page">
     <Title sub="Tell the library team which book you would like us to add.">Request a Book</Title>
-    {sent && <div className="request-success" role="status"><Icon n="check-circle" /><div><b>Request submitted</b><span>Your book request has been sent to the library team.</span></div><button type="button" onClick={() => setSent(false)} aria-label="Dismiss"><Icon n="close" size={18} /></button></div>}
+    {sent && <div className="request-success" role="status"><Icon n="check" /><div><b>Request submitted</b><span>Your book request has been sent to the library team.</span></div><button type="button" onClick={() => setSent(false)} aria-label="Dismiss"><Icon n="close" size={18} /></button></div>}
     {!user && <div className="note" style={{ marginBottom: 16 }}>Please sign in before submitting a book request.</div>}
     {error && <div className="err-msg" role="alert">{error}</div>}
     <form className="card request-form" onSubmit={submit}>
@@ -328,7 +328,7 @@ export function RequestPage() {
       <label className="field"><span>Author *</span><input required maxLength={120} value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} placeholder="Author's name" /></label>
       <label className="field"><span>Edition / language (optional)</span><input maxLength={120} value={form.edition} onChange={(e) => setForm({ ...form, edition: e.target.value })} placeholder="e.g. 2nd edition, Bangla" /></label>
       <label className="field"><span>Additional details (optional)</span><textarea rows={4} maxLength={1200} value={form.details} onChange={(e) => setForm({ ...form, details: e.target.value })} placeholder="Publisher, ISBN, or any helpful information" /></label>
-      <button className="btn primary lg" disabled={busy || !online}>{busy ? <Spinner size={18} /> : <><Icon n="send" size={17} /> Submit request</>}</button>
+      <button className="btn primary lg" disabled={busy || !online}>{busy ? <Spinner size={18} /> : <><Icon n="upload" size={17} /> Submit request</>}</button>
       {!online && <small className="muted">Connect to the internet to send your request.</small>}
     </form>
   </div>;
