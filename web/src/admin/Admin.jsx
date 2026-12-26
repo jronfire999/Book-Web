@@ -12,7 +12,7 @@ const NAV = [
   ['Overview', [['/admin', 'Dashboard', 'home', 'dashboard.view']]],
   ['Content', [['/admin/books', 'Books', 'book', 'books.view'], ['/admin/upload', 'Upload', 'upload', 'books.write'], ['/admin/shelves', 'Shelves', 'library', 'library.manage'], ['/admin/hero', 'Hero slider', 'image', 'library.manage'], ['/admin/categories', 'Categories', 'list', 'taxonomy.manage'], ['/admin/collections', 'Collections & series', 'layers', 'taxonomy.manage']]],
   ['Experience', [['/admin/design', 'Branding & themes', 'palette', 'design.manage'], ['/admin/reader', 'Reader defaults', 'toc', 'reader.manage'], ['/admin/offline', 'Offline & downloads', 'cloudoff', 'offline.manage']]],
-  ['People', [['/admin/users', 'Users & roles', 'users', 'users.view']]],
+  ['People', [['/admin/users', 'Users & roles', 'users', 'users.view'], ['/admin/requests', 'Book requests', 'book', 'users.view']]],
   ['Insights', [['/admin/analytics', 'Analytics', 'chart', 'analytics.view'], ['/admin/logs', 'Activity log', 'history', 'logs.view']]],
   ['System', [['/admin/system', 'Storage & backups', 'database', 'system.manage'], ['/admin/settings', 'Settings', 'gear', 'settings.manage']]],
 ];
@@ -50,6 +50,7 @@ function Route({ path }) {
   if (path === '/admin' || path === '/admin/') return g('dashboard.view', <Dashboard />);
   if (path.startsWith('/admin/books')) return g('books.view', <Books />);
   if (path === '/admin/upload') return g('books.write', <UploadPage />);
+  if (path === '/admin/requests') return g('users.view', <BookRequests />);
   if ((m = match('/admin/book/:id', path))) return g('books.view', <Editor id={+m.id} />);
   if (path === '/admin/shelves' || path === '/admin/hero' || path === '/admin/categories' || path === '/admin/collections') return g('library.manage', <Library page={path.slice(7)} />);
   if (['/admin/design', '/admin/reader', '/admin/offline', '/admin/users', '/admin/analytics', '/admin/logs', '/admin/system', '/admin/settings'].includes(path)) return <Manage page={path.slice(7)} />;
@@ -142,5 +143,26 @@ function UploadPage() {
         {i.error && <p className="err">{i.error}</p>}
         <div className="row-act">{st === 'ready' && <><Link className="btn sm primary" to={`/admin/book/${i.id}`}>Customize & publish</Link><Link className="btn sm" to={`/read/${i.id}`}>Preview</Link></>}{(st === 'failed' || st === 'error' || st === 'rejected') && st !== 'rejected' && <button className="btn sm" onClick={() => retry(i)}>Retry</button>}{i.id && st !== 'ready' && <Link className="btn sm ghost" to={`/admin/book/${i.id}`}>Open draft</Link>}</div></li>; })}</ul>
     {!items.length && <p className="muted center">No uploads yet in this session. Processed books appear in <Link to="/admin/books">Books</Link>.</p>}
+  </Page>;
+}
+
+function BookRequests() {
+  const { data, loading, error, reload } = useAsync(() => api('/admin/book-requests'), []);
+  if (loading) return <Page title="Book requests"><Skeleton h={180} /></Page>;
+  if (error) return <Page title="Book requests"><ErrorState error={error} retry={reload} /></Page>;
+  const items = data?.items || [];
+  return <Page title="Book requests" sub="Requests submitted by readers.">
+    {!items.length ? <Empty icon="book" title="No book requests yet">New reader requests will appear here.</Empty> :
+      <div className="ad-card" style={{ display: 'grid', gap: 0 }}>
+        {items.map((r) => <article key={r.id} style={{ padding: '16px 18px', borderBottom: '1px solid var(--ad-line, var(--line))' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+            <div><b>{r.title}</b><div className="muted">by {r.author}{r.edition ? ' · ' + r.edition : ''}</div></div>
+            <small className="muted">{new Date(r.created_at).toLocaleString()}</small>
+          </div>
+          {r.details && <p style={{ margin: '9px 0 0' }}>{r.details}</p>}
+          <small className="muted" style={{ display: 'block', marginTop: 8 }}>Requested by {r.requester_name} · {r.requester_email}</small>
+          <span className="pill" style={{ display: 'inline-flex', marginTop: 8 }}>{r.status}</span>
+        </article>)}
+      </div>}
   </Page>;
 }
