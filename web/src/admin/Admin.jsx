@@ -156,11 +156,11 @@ function BookRequests() {
       <div className="ad-card" style={{ display: 'grid', gap: 0 }}>
         {items.map((r) => <article key={r.id} style={{ padding: '16px 18px', borderBottom: '1px solid var(--ad-line, var(--line))' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-            <div><b>{r.title}</b><div className="muted">by {r.author}{r.edition ? ' · ' + r.edition : ''}</div></div>
+            <div><b>{r.title}</b><div className="muted">Requested by {r.author || r.requester_name}</div></div>
             <small className="muted">{new Date(r.created_at).toLocaleString()}</small>
           </div>
           {r.details && <p style={{ margin: '9px 0 0' }}>{r.details}</p>}
-          <small className="muted" style={{ display: 'block', marginTop: 8 }}>Requested by {r.requester_name} · {r.requester_email}</small>
+          <small className="muted" style={{ display: 'block', marginTop: 8 }}>Account: {r.requester_name} · {r.requester_email}</small>
           <span className="pill" style={{ display: 'inline-flex', marginTop: 8 }}>{r.status}</span>
         </article>)}
       </div>}
