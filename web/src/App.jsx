@@ -4,7 +4,7 @@ import { useStore, setState, logout, login, register, THEMES, setTheme, effectiv
 import { Icon, Modal, Toasts, ConfirmHost, Spinner, useEscape, useFocusTrap, useDebounced, Empty, useAsync } from './ui.jsx';
 import { api, ApiError } from './api.js';
 import { usePwa, pwaStatus, install, isStandalone } from './pwa.js';
-import { Home, BookPage, CollectionPage, CollectionsIndex, ShelfPage, MePage, SettingsPage, ThemesPage, StaticPage, SearchOverlay, InstallDialog, NotFound } from './Pages.jsx';
+import { Home, BookPage, CollectionPage, CollectionsIndex, ShelfPage, MePage, SettingsPage, ThemesPage, StaticPage, SearchOverlay, InstallDialog, NotFound, RequestPage } from './Pages.jsx';
 import WelcomePage from './WelcomePage.jsx';
 
 const Reader = lazy(() => import('./reader/Reader.jsx'));
@@ -110,12 +110,33 @@ function Routes() {
   else if ((m = R('/me/:section'))) body = <MePage section={m.section} />;
   else if (path === '/me') body = <MePage section="library" />;
   else if (path === '/settings') body = <SettingsPage />;
+  else if (path === '/request') body = <RequestPage />;
   else if (path === '/themes') body = <ThemesPage />;
   else if (path === '/about' || path === '/help') body = <StaticPage kind={path.slice(1)} />;
   else if (path === '/search') { body = <Home />; }
   else body = <NotFound />;
   if (path === '/' && !isStandalone()) return <main id="main">{body}</main>;
   return <><Header /><main id="main">{body}</main><Footer /></>;
+}
+
+
+function BottomNavigation() {
+  const loc = useLocation();
+  const path = loc.split('?')[0];
+  const visible = !(path === '/' && !isStandalone()) && !path.startsWith('/read/') && !path.startsWith('/admin');
+  if (!visible) return null;
+  const items = [
+    { to: '/library', icon: 'home', label: 'Home', active: path === '/' || path === '/library' },
+    { to: '/me/favorites', icon: 'heart', label: 'Favorites', active: path === '/me/favorites' },
+    { to: '/me/downloads', icon: 'download', label: 'Downloads', active: path === '/me/downloads' },
+    { to: '/request', icon: 'send', label: 'Request', active: path === '/request' },
+    { to: '/settings', icon: 'gear', label: 'Settings', active: path === '/settings' || path === '/themes' || path === '/me' }
+  ];
+  return <nav className="bottom-nav" aria-label="Main navigation">
+    {items.map((item) => <Link key={item.to} to={item.to} className={'bottom-nav-item' + (item.active ? ' active' : '')} aria-current={item.active ? 'page' : undefined}>
+      <span className="bottom-nav-icon"><Icon n={item.icon} size={21} /></span><span className="bottom-nav-label">{item.label}</span>
+    </Link>)}
+  </nav>;
 }
 
 export default function App() {
@@ -127,6 +148,6 @@ export default function App() {
   return <>
     <a href="#main" className="sr" onFocus={(e) => e.target.classList.remove('sr')}>Skip to content</a>
     {!online && !isReader && <div className="offline-bar" role="status"><Icon n="cloudoff" size={18} />You’re offline. Downloaded books are available; everything else needs a connection.</div>}
-    <Routes /><Menu /><SearchOverlay /><AuthModal /><InstallDialog /><Toasts /><ConfirmHost />
+    <Routes /><BottomNavigation /><Menu /><SearchOverlay /><AuthModal /><InstallDialog /><Toasts /><ConfirmHost />
   </>;
 }
