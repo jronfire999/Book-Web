@@ -298,3 +298,38 @@ export function SearchOverlay() {
         <div className="res-grid">{items.map((b, i) => <Link key={b.id} className="res" to={`/book/${b.id}`} onClick={close} style={{ animationDelay: Math.min(i, 10) * 25 + 'ms' }}><CoverImg book={b} /><div style={{ minWidth: 0 }}><h3>{b.title}</h3><p>{b.author}</p><p>{b.pages} pages</p><div className="tags">{b.category && <span className="chip">{b.category.name}</span>}<span className="chip">{b.language}</span>{b.series && <span className="chip on">{b.series.name} #{b.series.no}</span>}</div></div></Link>)}</div>
         {items.length < total && !offlineMode && <div className="pager"><button className="btn" onClick={() => runSearch(items.length)} disabled={state.loading}>{state.loading ? <Spinner size={16} /> : 'Show more'}</button></div>}</>}</div></div></div>;
 }
+
+
+/* ---------- Book request ---------- */
+export function RequestPage() {
+  const user = useStore((s) => s.user);
+  const online = useStore((s) => s.online);
+  const [form, setForm] = useState({ title: '', author: '', edition: '', details: '' });
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState('');
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!user) { setState({ authOpen: 'login' }); return; }
+    setBusy(true); setError('');
+    try {
+      await api('/me/book-requests', { method: 'POST', body: form });
+      setSent(true); setForm({ title: '', author: '', edition: '', details: '' });
+    } catch (x) { setError(x.message || 'Request could not be sent.'); }
+    finally { setBusy(false); }
+  };
+  return <div className="wrap page request-page">
+    <Title sub="Tell the library team which book you would like us to add.">Request a Book</Title>
+    {sent && <div className="request-success" role="status"><Icon n="check-circle" /><div><b>Request submitted</b><span>Your book request has been sent to the library team.</span></div><button type="button" onClick={() => setSent(false)} aria-label="Dismiss"><Icon n="close" size={18} /></button></div>}
+    {!user && <div className="note" style={{ marginBottom: 16 }}>Please sign in before submitting a book request.</div>}
+    {error && <div className="err-msg" role="alert">{error}</div>}
+    <form className="card request-form" onSubmit={submit}>
+      <label className="field"><span>Book title *</span><input required maxLength={180} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Enter the book name" /></label>
+      <label className="field"><span>Author *</span><input required maxLength={120} value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} placeholder="Author's name" /></label>
+      <label className="field"><span>Edition / language (optional)</span><input maxLength={120} value={form.edition} onChange={(e) => setForm({ ...form, edition: e.target.value })} placeholder="e.g. 2nd edition, Bangla" /></label>
+      <label className="field"><span>Additional details (optional)</span><textarea rows={4} maxLength={1200} value={form.details} onChange={(e) => setForm({ ...form, details: e.target.value })} placeholder="Publisher, ISBN, or any helpful information" /></label>
+      <button className="btn primary lg" disabled={busy || !online}>{busy ? <Spinner size={18} /> : <><Icon n="send" size={17} /> Submit request</>}</button>
+      {!online && <small className="muted">Connect to the internet to send your request.</small>}
+    </form>
+  </div>;
+}
