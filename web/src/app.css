@@ -272,3 +272,22 @@ input[type=color]{padding:3px;min-height:42px}textarea{min-height:90px;resize:ve
  .slide .cta{position:relative;z-index:2}
 }
 @media(prefers-reduced-motion:reduce){.slide{transition:none}.hero-visual-book{transform:none!important}}
+
+
+/* Phase 2 — reading tools and personal activity */
+.ph-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 8px}
+.ph-row .ph{margin:0}
+.activity-list{display:grid;gap:10px}
+.activity-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 14px}
+.activity-item .muted-p{margin:4px 0 0}
+.activity-item>small{grid-column:1/-1}
+.reading-goal-card{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;margin-bottom:18px}
+.reading-goal-card h3{margin:0}
+.reading-goal-card .muted-p{margin:5px 0 0}
+.reading-goal-card>b{font-size:1.4rem;color:var(--accent)}
+.reading-goal-card .prog{grid-column:1/-1;margin-top:8px}
+.reading-goal-settings{margin-bottom:18px}
+.status-pending{color:var(--warning,var(--accent))}
+.status-approved,.status-added,.status-completed{color:var(--success,#278b65)}
+.status-rejected{color:var(--danger)}
+@media(max-width:520px){.activity-item{grid-template-columns:minmax(0,1fr) auto}.activity-item .chip{font-size:.72rem}}
