@@ -9,7 +9,7 @@ import { openPdf, pageText, outline } from './pdf.js';
 import { FlipBook, PageView, spreadCount, spreadOfPage, leftPage, rightPage } from './Flip.jsx';
 import { ScrollView } from './Scroll.jsx';
 
-const DEFAULT_CFG = { defaultMode: 'flip', modes: { flip: true, single: true, scroll: true }, mobileMode: 'single', pageEffect: 'curl', background: 'walnut', backgroundColor: '', backgroundImage: '', pageShadow: true, paper: 'white', pageNumbers: true, toolbar: 'auto', pageNav: 'arrows', defaultZoom: 1, sound: true, fullscreen: true, controls: { download: false, print: false, share: true, fullscreen: true, search: true, zoom: true, bookmarks: true, pageNav: true, sound: true, toc: true, notes: true } };
+const DEFAULT_CFG = { defaultMode: 'flip', modes: { flip: true, single: true, scroll: true }, mobileMode: 'single', pageEffect: 'curl', background: 'walnut', backgroundColor: '', backgroundImage: '', pageShadow: true, paper: 'white', pageNumbers: true, toolbar: 'auto', pageNav: 'arrows', defaultZoom: 1, sound: true, fullscreen: true, controls: { download: false, print: false, fullscreen: true, search: true, zoom: true, bookmarks: true, pageNav: true, sound: true, toc: true, notes: true } };
 
 // synthesised paper-rustle (no audio asset needed, works offline)
 let actx;
