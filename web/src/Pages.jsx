@@ -57,6 +57,7 @@ export function Home() {
   const { online, user, config } = useStore((s) => ({ online: s.online, user: s.user, config: s.config }));
   const { data, loading, error, reload } = useAsync(() => (online ? api('/home') : Promise.resolve(null)), [online, user?.id]);
   const off = useOfflineBooks(); const ub = useStore((s) => s.ub); const hp = config?.homepage;
+  const recommendations = useAsync(() => user && online ? api('/me/recommendations') : Promise.resolve(null), [user?.id, online]);
   if (!online || (error && error.status === 0)) {
     const cont = off.filter((b) => ub[b.id]?.page && !ub[b.id]?.done);
     return <div className="wrap page"><Title sub="You’re offline — here are the books saved on this device.">Offline library</Title>
@@ -68,7 +69,7 @@ export function Home() {
   return <div className="wrap">
     {loading ? <div className="hero" style={{ background: 'var(--panel)' }}><Skeleton w="100%" h="100%" r={0} /></div> : <Hero hero={{ ...(data.hero || {}), enabled: true, autoplay: true, interval: data.hero?.interval || 6500, slides: [...(data.hero?.slides || []), ...DEFAULT_HERO_SLIDES.filter((fallback) => !(data.hero?.slides || []).some((slide) => slide.id === fallback.id))] }} />}
     {hp?.promoEnabled && hp.promoText && <div className="promo"><span>{hp.promoText}</span>{hp.promoLink && <Link className="btn sm primary" to={hp.promoLink}>Learn more</Link>}</div>}
-    <div className="shelves">{loading ? Array.from({ length: 3 }, (_, k) => <BookShelf key={k} loading />) : data.shelves.map((s) => <BookShelf key={s.id} shelf={s} />)}
+    <div className="shelves">{user && recommendations.data?.items?.length > 0 && <BookShelf shelf={{ slug: 'personal-recommendations', title: 'Recommended for you', description: 'Based on the books you have been reading.', books: recommendations.data.items, total: recommendations.data.items.length }} />}{loading ? Array.from({ length: 3 }, (_, k) => <BookShelf key={k} loading />) : data.shelves.map((s) => <BookShelf key={s.id} shelf={s} />)}
       {!loading && <InstallPromo />}</div></div>;
 }
 
@@ -169,16 +170,18 @@ let catCache; async function resolveSlug(slug) {
 }
 
 /* ---------- My library ---------- */
-const SECTIONS = [['library', 'Overview', 'library'], ['favorites', 'Favorites', 'heart'], ['readlist', 'Reading List', 'bookmark'], ['continue', 'Continue Reading', 'book'], ['completed', 'Completed', 'check'], ['history', 'History', 'history'], ['recent', 'Recently Viewed', 'eye'], ['stats', 'Statistics', 'chart'], ['downloads', 'My Downloads', 'download']];
+const SECTIONS = [['library', 'Overview', 'library'], ['favorites', 'Favorites', 'heart'], ['readlist', 'Reading List', 'bookmark'], ['continue', 'Continue Reading', 'book'], ['completed', 'Completed', 'check'], ['history', 'History', 'history'], ['recent', 'Recently Viewed', 'eye'], ['requests', 'Book Requests', 'book-open'], ['notifications', 'Notifications', 'bell'], ['stats', 'Statistics', 'chart'], ['downloads', 'My Downloads', 'download']];
 export function MePage({ section }) {
   const { user, online } = useStore((s) => ({ user: s.user, online: s.online })); const ub = useStore((s) => s.ub); const off = useOfflineBooks();
-  const needsData = !['stats', 'downloads'].includes(section);
+  const needsData = !['stats', 'downloads', 'requests', 'notifications'].includes(section);
   const { data, loading, error, reload } = useAsync(async () => (user && needsData && navigator.onLine ? api('/me/library') : null), [user?.id, online, section, Object.keys(ub).length]);
   if (!user && section !== 'downloads') return <div className="wrap page"><Empty icon="user" title="Sign in to see your library" action={<button className="btn primary" onClick={() => setState({ authOpen: 'login' })}>Sign in</button>}>Favorites, reading lists, progress and statistics are saved to your account and sync across your devices.</Empty></div>;
   const title = SECTIONS.find((s) => s[0] === section)?.[1] || 'My Library';
   let body;
   if (section === 'downloads') body = <Downloads />;
   else if (section === 'stats') body = <Stats />;
+  else if (section === 'requests') body = <ActivityPage mode="requests" />;
+  else if (section === 'notifications') body = <ActivityPage mode="notifications" />;
   else if (!online) {   // offline: derive from local state + downloaded metadata only
     const pick = { favorites: (u) => u.fav, readlist: (u) => u.list, continue: (u) => u.page > 0 && !u.done, completed: (u) => u.done, history: (u) => u.lastRead, recent: (u) => u.lastRead, library: (u) => u.page > 0 || u.fav || u.list }[section] || (() => false);
     const books = off.filter((b) => ub[b.id] && pick(ub[b.id])); body = <><div className="note" style={{ marginBottom: 16 }}>Offline: only books downloaded on this device are listed.</div><Bookcase books={books} empty={<b>Nothing downloaded here yet.</b>} /></>;
@@ -192,12 +195,26 @@ export function MePage({ section }) {
   return <div className="wrap page"><Title sub={user ? `Signed in as ${user.name}` : 'Downloads on this device'}>{title}</Title>
     <nav className="me-nav" aria-label="My library sections">{SECTIONS.map(([k, l, i]) => <Link key={k} to={k === 'library' ? '/me/library' : '/me/' + k} className={section === k ? 'on' : ''} aria-current={section === k ? 'page' : undefined}><Icon n={i} size={16} />{l}</Link>)}</nav>{body}</div>;
 }
+function ActivityPage({ mode }) {
+  const endpoint = mode === 'requests' ? '/me/book-requests' : '/me/notifications';
+  const { data, loading, error, reload } = useAsync(() => api(endpoint), [endpoint]);
+  if (loading) return <Skeleton h={150} />;
+  if (error) return <ErrorState error={error} retry={reload} />;
+  const items = data?.items || [];
+  if (!items.length) return <Empty icon={mode === 'requests' ? 'book-open' : 'bell'} title={mode === 'requests' ? 'No book requests yet' : 'You’re all caught up'}>{mode === 'requests' ? 'Your submitted book requests and their latest status will appear here.' : 'Updates about your book requests will appear here.'}</Empty>;
+  return <div className="activity-list">{items.map((item) => <article className="card activity-item" key={item.id}>
+    <div><b>{item.title}</b><p className="muted-p">{mode === 'requests' ? (item.author ? 'Requested by ' + item.author : 'Book request') : 'Book request update'}</p></div>
+    <span className={'chip status-' + String(item.status || 'pending').toLowerCase()}>{String(item.status || 'pending').replace(/_/g, ' ')}</span>
+    <small className="muted">{fmtDate(item.created_at ?? item.createdAt)}</small>
+  </article>)}</div>;
+}
 function Stats() {
-  const { data, loading, error, reload } = useAsync(() => api('/me/stats'), []); const online = useStore((s) => s.online);
+  const { data, loading, error, reload } = useAsync(() => api('/me/stats'), []); const online = useStore((s) => s.online); const goal = useStore((s) => s.prefs.dailyGoalMinutes || 30);
   if (!online) return <Empty icon="cloudoff" title="Statistics need a connection">They’re calculated on the server from your synced reading activity.</Empty>;
   if (error) return <ErrorState error={error} retry={reload} />; if (loading) return <Skeleton h={160} />;
   const max = Math.max(1, ...data.days.map((d) => d.s));
-  return <><div className="stats-grid">{[['Books opened', data.opened], ['Completed', data.completed], ['Time reading', fmtDur(data.seconds)], ['Pages reached', data.pagesRead], ['Favorites', data.favorites], ['Bookmarks / notes', `${data.bookmarks} / ${data.notes}`]].map(([k, v]) => <div className="stat" key={k}><b>{v}</b><span>{k}</span></div>)}</div>
+  const goalPct = Math.min(100, Math.round((data.todaySeconds / Math.max(1, goal * 60)) * 100));
+  return <><div className="card reading-goal-card"><div><h3>Today’s reading goal</h3><p className="muted-p">{fmtDur(data.todaySeconds)} of {goal} minutes</p></div><b>{goalPct}%</b><div className="prog" style={{ maxWidth: 'none' }}><i style={{ width: goalPct + '%' }} /></div></div><div className="stats-grid">{[['Books opened', data.opened], ['Completed', data.completed], ['Time reading', fmtDur(data.seconds)], ['Pages reached', data.pagesRead], ['Favorites', data.favorites], ['Bookmarks / notes', `${data.bookmarks} / ${data.notes}`]].map(([k, v]) => <div className="stat" key={k}><b>{v}</b><span>{k}</span></div>)}</div>
     <div className="card"><h3>Reading time — last 30 days</h3>{data.days.length ? <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, height: 120 }} role="img" aria-label="Daily reading time bar chart">{data.days.map((d) => <div key={d.d} title={`${d.d}: ${fmtDur(d.s)}`} style={{ flex: 1, height: Math.max(4, (d.s / max) * 100) + '%', background: 'var(--accent)', borderRadius: '4px 4px 0 0' }} />)}</div> : <p className="muted">No reading time recorded yet. Open a book and it will show up here.</p>}</div>
     {data.categories.length > 0 && <div className="card"><h3>What you read</h3>{data.categories.map((c) => <div key={c.name} style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}><span>{c.name}</span><b>{c.n}</b></div>)}</div>}</>;
 }
@@ -229,7 +246,7 @@ export function InstallDialog() {
 }
 export function SettingsPage() {
   const { user, prefs, config, sync, pending } = useStore((s) => ({ user: s.user, prefs: s.prefs, config: s.config, sync: s.sync, pending: s.pending })); const pwa = usePwa(); const st = pwaStatus(pwa);
-  const [name, setName] = useState(user?.name || ''); const [pw, setPw] = useState({ cur: '', next: '' }); const [info, setInfo] = useState(null); const online = useStore((s) => s.online);
+  const [name, setName] = useState(user?.name || ''); const [pw, setPw] = useState({ cur: '', next: '' }); const [info, setInfo] = useState(null); const [goalMinutes, setGoalMinutes] = useState(prefs.dailyGoalMinutes || 30); const online = useStore((s) => s.online);
   useEffect(() => { storageInfo().then(setInfo); }, []);
   const saveName = async () => { try { await api('/me', { method: 'PATCH', body: { name } }); toast('Name updated.', { kind: 'success' }); const { user: u } = await api('/me'); setState({ user: u }); localStorage.setItem('lib.user', JSON.stringify(u)); } catch (e) { toast(e.message, { kind: 'error' }); } };
   const savePw = async (e) => { e.preventDefault(); try { await api('/me', { method: 'PATCH', body: { currentPassword: pw.cur, newPassword: pw.next } }); setPw({ cur: '', next: '' }); toast('Password changed. Other devices were signed out.', { kind: 'success' }); } catch (x) { toast(x.message, { kind: 'error' }); } };
@@ -245,6 +262,7 @@ export function SettingsPage() {
       <Switch label="Update downloaded books automatically" hint="Only when a newer edition exists, and never against the Wi-Fi setting. Off = you’ll be notified instead." checked={prefs.autoUpdate} onChange={(v) => setPref('autoUpdate', v)} />
       <Field label="Download quality" hint="Books are always downloaded as the original PDF, so quality is never reduced."><select value="original" disabled><option>Original PDF</option></select></Field>
       {info && <><div className="prog" style={{ maxWidth: 'none' }}><i style={{ width: info.supported ? Math.max(1, (info.usage / info.quota) * 100) + '%' : '0%' }} /></div><small className="muted">{info.supported ? `${fmtBytes(info.usage)} of ${fmtBytes(info.quota)} in use · books ${fmtBytes(info.books)}` : 'Storage quota not reported by this browser'} · {info.mode}</small></>}</div>
+    {user && <div className="card reading-goal-settings"><h3>Reading goal</h3><p className="muted-p">Set a daily reading target. Your progress appears in Statistics.</p><Field label="Daily target (minutes)"><input type="number" min="5" max="600" step="5" value={goalMinutes} onChange={(e) => setGoalMinutes(Math.max(5, Math.min(600, Number(e.target.value) || 5)))} /></Field><button className="btn primary" disabled={!online} onClick={async () => { try { await api('/me', { method: 'PATCH', body: { prefs: { dailyGoalMinutes: goalMinutes } } }); setState((x) => ({ prefs: { ...x.prefs, dailyGoalMinutes: goalMinutes } })); toast('Reading goal saved.', { kind: 'success' }); } catch (e) { toast(e.message, { kind: 'error' }); } }}>Save reading goal</button></div>}
     {user && <><div className="card"><h3>Sync</h3><p className="muted-p" style={{ marginTop: 0 }}>{pending ? `${pending} change(s) waiting to sync.` : 'Everything is synced.'} {sync.last ? `Last sync ${ago(sync.last)}.` : ''} {sync.error && <b style={{ color: 'var(--danger)' }}>{sync.error}</b>}</p><button className="btn" disabled={!online || sync.state === 'syncing'} onClick={() => syncNow().then(() => toast('Synced.', { kind: 'success' })).catch((e) => toast(e.message, { kind: 'error' }))}><Icon n="sync" />{sync.state === 'syncing' ? 'Syncing…' : 'Sync now'}</button></div>
       <div className="card"><h3>Account</h3><Field label="Name"><input type="text" value={name} onChange={(e) => setName(e.target.value)} /></Field><button className="btn" onClick={saveName} disabled={!online}>Save name</button>
         <form onSubmit={savePw} style={{ marginTop: 22 }}><h4 style={{ margin: '0 0 8px' }}>Change password</h4><Field label="Current password"><input type="password" autoComplete="current-password" value={pw.cur} onChange={(e) => setPw({ ...pw, cur: e.target.value })} /></Field><Field label="New password"><input type="password" autoComplete="new-password" minLength={8} value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} /></Field><button className="btn" disabled={!online || !pw.cur || pw.next.length < 8}>Update password</button></form></div></>}
