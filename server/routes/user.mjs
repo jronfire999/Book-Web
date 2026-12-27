@@ -69,10 +69,11 @@ export function register(r) {
     needUser(user);
     const t = get('SELECT COUNT(*) opened, COALESCE(SUM(completed),0) done, COALESCE(SUM(seconds),0) secs, COALESCE(SUM(favorite),0) favs FROM user_books WHERE user_id=? AND (progress_page>0 OR completed=1)', user.id);
     const pages = get('SELECT COALESCE(SUM(progress_page),0) p FROM user_books WHERE user_id=?', user.id).p;
+    const dayStart = new Date(); dayStart.setHours(0,0,0,0); const todaySeconds = get("SELECT COALESCE(SUM(value),0) s FROM events WHERE user_id=? AND kind='read' AND ts>=?", user.id, dayStart.getTime()).s;
     const days = all(`SELECT strftime('%Y-%m-%d', ts/1000, 'unixepoch') d, SUM(value) s FROM events WHERE user_id=? AND kind='read' AND ts>? GROUP BY d ORDER BY d`, user.id, now() - 30 * 86400000);
     const cats = all(`SELECT c.name, COUNT(*) n FROM user_books ub JOIN books b ON b.id=ub.book_id JOIN categories c ON c.id=b.category_id WHERE ub.user_id=? AND (ub.progress_page>0 OR ub.completed=1) GROUP BY c.id ORDER BY n DESC LIMIT 6`, user.id);
     const marks = get('SELECT COUNT(*) n FROM bookmarks WHERE user_id=? AND deleted=0', user.id).n, notes = get('SELECT COUNT(*) n FROM notes WHERE user_id=? AND deleted=0', user.id).n;
-    json(res, { opened: t.opened, completed: t.done, seconds: t.secs, favorites: t.favs, pagesRead: pages, days, categories: cats, bookmarks: marks, notes });
+    json(res, { opened: t.opened, completed: t.done, seconds: t.secs, favorites: t.favs, pagesRead: pages, todaySeconds, days, categories: cats, bookmarks: marks, notes });
   });
 
   // ---- full sync snapshot (used on login / reconnect) ----
@@ -149,6 +150,39 @@ export function register(r) {
     run('INSERT INTO book_requests(user_id,title,author,edition,details,status,created_at) VALUES(?,?,?,?,?,?,?)',
       user.id, title, author, edition, details, 'pending', now());
     json(res, { ok: true }, 201);
+  });
+  r.get('/api/me/book-requests', async ({ res, user }) => {
+    needUser(user);
+    run(`CREATE TABLE IF NOT EXISTS book_requests (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, title TEXT NOT NULL,
+      author TEXT NOT NULL, edition TEXT NOT NULL DEFAULT '', details TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'pending', created_at INTEGER NOT NULL
+    )`);
+    const items = all('SELECT id,title,author,status,created_at FROM book_requests WHERE user_id=? ORDER BY created_at DESC LIMIT 100', user.id);
+    json(res, { items });
+  });
+  r.get('/api/me/notifications', async ({ res, user }) => {
+    needUser(user);
+    run(`CREATE TABLE IF NOT EXISTS book_requests (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, title TEXT NOT NULL,
+      author TEXT NOT NULL, edition TEXT NOT NULL DEFAULT '', details TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'pending', created_at INTEGER NOT NULL
+    )`);
+    const requests = all('SELECT id,title,status,created_at FROM book_requests WHERE user_id=? ORDER BY created_at DESC LIMIT 20', user.id);
+    json(res, { items: requests.map((r) => ({ id: 'request-' + r.id, kind: 'request', title: r.title, status: r.status, createdAt: r.created_at })) });
+  });
+  r.get('/api/me/recommendations', async ({ res, user }) => {
+    needUser(user);
+    const rows = all(`SELECT b.* FROM books b
+      WHERE ${PUBLIC_WHERE}
+        AND b.id NOT IN (SELECT book_id FROM user_books WHERE user_id=? AND (progress_page>0 OR favorite=1 OR completed=1))
+        AND b.category_id IN (
+          SELECT b2.category_id FROM user_books ub JOIN books b2 ON b2.id=ub.book_id
+          WHERE ub.user_id=? AND b2.category_id IS NOT NULL
+          GROUP BY b2.category_id ORDER BY MAX(COALESCE(ub.last_read_at,ub.last_viewed_at,0)) DESC LIMIT 4
+        )
+      ORDER BY b.views DESC, b.created_at DESC LIMIT 12`, user.id, user.id);
+    json(res, { items: summaries(rows) });
   });
   r.get('/api/admin/book-requests', async ({ res, user }) => {
     needUser(user);
