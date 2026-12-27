@@ -104,7 +104,6 @@ export default function Reader({ id, q = {}, embed = false, configOverride, forc
   const marks = allMarks.filter((m) => m.bookId === id); const notes = allNotes.filter((n) => n.bookId === id);
   const marked = marks.find((m) => shown.includes(m.page));
   const toggleMark = () => { if (embed) return; if (marked) { removeBookmark(marked); toast('Bookmark removed'); } else addBookmark(id, page, `Page ${page}`).then((m) => m && toast(`Bookmarked page ${page}`, { kind: 'success' })); };
-  const share = async () => { const url = location.origin + '/book/' + id; try { if (navigator.share) await navigator.share({ title: info.book.title, url }); else { await navigator.clipboard.writeText(url); toast('Link copied to clipboard.', { kind: 'success' }); } } catch {} };
   const print = async () => { try { const r = await fetch(info.pdf, { credentials: 'same-origin' }); const b = await r.blob(); const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0'; f.src = URL.createObjectURL(b); document.body.appendChild(f); f.onload = () => { f.contentWindow.print(); setTimeout(() => f.remove(), 60000); }; } catch { toast('Printing failed.', { kind: 'error' }); } };
   useEffect(() => { if (panel === 'toc' && toc === null && pdf) outline(pdf).then(setToc).catch(() => setToc([])); }, [panel, pdf]);
   useEffect(() => { if (pdf && toc === null && C.toc) outline(pdf).then(setToc).catch(() => setToc([])); }, [pdf]);
@@ -124,7 +123,6 @@ export default function Reader({ id, q = {}, embed = false, configOverride, forc
       <div className="r"><Btn icon="search" label="Search inside book (/)" on={panel === 'search'} onClick={() => setPanel(panel === 'search' ? null : 'search')} hide={!C.search} />
         <Btn icon="toc" label="Table of contents" on={panel === 'toc'} onClick={() => setPanel(panel === 'toc' ? null : 'toc')} hide={!C.toc} /><Btn icon="bookmark" label={marked ? 'Remove bookmark (B)' : 'Bookmark this page (B)'} on={!!marked} onClick={toggleMark} hide={!C.bookmarks} />
         <Btn icon="note" label="Bookmarks and notes" on={panel === 'marks'} onClick={() => setPanel(panel === 'marks' ? null : 'marks')} hide={!C.bookmarks && !C.notes} />
-        <Btn icon="share" label="Share" onClick={share} hide={!C.share || embed} />
         <details className="more"><summary className="rb" aria-label="More options"><Icon n="dots" size={20} /></summary><div className="more-menu">
           {C.print && <button onClick={print}><Icon n="print" size={16} />Print</button>}{C.download && !embed && <a href={`/api/books/${id}/pdf?dl=1&save=1`}><Icon n="download" size={16} />Download PDF</a>}
           {!embed && info.download?.ok && !dls[id] && <button onClick={() => startDownload({ ...book, size: book.pdfSize }, { download: info.download, book })}><Icon n="download" size={16} />Download for offline</button>}
@@ -177,10 +175,17 @@ function SearchPanel({ pdf, N, go, onClear, scanned }) {
 }
 function Saved({ id, marks, notes, page, go, showNotes, embed }) {
   const [text, setText] = useState(''); const user = useStore((s) => s.user);
+  const exportNotes = () => {
+    const rows = [...notes].filter((n) => !n.deleted).sort((a, b) => a.page - b.page);
+    if (!rows.length) return;
+    const content = rows.map((n) => [`Page ${n.page}`, n.quote ? `Highlight: “${n.quote}”` : '', n.text || ''].filter(Boolean).join('\\n')).join('\\n\\n---\\n\\n');
+    const blob = new Blob([`Muktopata — Reading Notes\\n\\n${content}\\n`], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `muktopata-notes-${id}.txt`; a.click(); URL.revokeObjectURL(url);
+  };
   const add = async () => { const quote = window.getSelection()?.toString().trim().slice(0, 600) || ''; if (!text.trim() && !quote) return; await saveNote(id, page, text.trim(), quote); setText(''); toast('Note saved', { kind: 'success' }); };
   if (embed) return <p className="muted-p">Bookmarks and notes are disabled in previews.</p>;
   if (!user) return <Empty icon="user" title="Sign in to save bookmarks and notes" action={<button className="btn primary" onClick={() => setState({ authOpen: 'login' })}>Sign in</button>} />;
   return <div><h4 className="ph">Bookmarks</h4>{!marks.length ? <p className="muted-p">No bookmarks yet. Press <kbd>B</kbd> or tap the bookmark icon.</p> : <ul className="toc">{[...marks].sort((a, b) => a.page - b.page).map((m) => <li key={m.id}><button onClick={() => go(m.page)}><span>{m.label || `Page ${m.page}`}</span><em>p. {m.page}</em></button><button className="x" aria-label="Delete bookmark" onClick={() => removeBookmark(m)}><Icon n="trash" size={15} /></button></li>)}</ul>}
-    {showNotes && <><h4 className="ph">Notes & highlights</h4><div className="note-form"><textarea placeholder={`Add a note on page ${page}. Select text on the page first to save it as a highlight with your note.`} value={text} onChange={(e) => setText(e.target.value)} rows={3} /><button className="btn sm primary" onClick={add}>Save note</button></div>
+    {showNotes && <><div className="ph-row"><h4 className="ph">Highlights & notes</h4>{notes.length > 0 && <button className="btn sm" type="button" onClick={exportNotes}>Export notes</button>}</div><div className="note-form"><textarea placeholder={`Add a note on page ${page}. Select text on the page first to save it as a highlight with your note.`} value={text} onChange={(e) => setText(e.target.value)} rows={3} /><button className="btn sm primary" onClick={add}>Save note</button></div>
       <ul className="toc notes">{[...notes].sort((a, b) => a.page - b.page).map((n) => <li key={n.id}><button onClick={() => go(n.page)}>{n.quote && <blockquote>{n.quote}</blockquote>}<span>{n.text}</span><em>p. {n.page}</em></button><button className="x" aria-label="Delete note" onClick={() => removeNote(n)}><Icon n="trash" size={15} /></button></li>)}</ul></>}</div>;
 }
